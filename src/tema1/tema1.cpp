@@ -1,5 +1,4 @@
-#include "lab_m1/tema1/tema1.h"
-#include "lab_m1/lab4/transform3D.h"
+#include "tema1.h"
 
 #include <iostream>
 
@@ -28,9 +27,6 @@ void Tema1::Init() {
         meshes["testcard"]->InitFromData(vertices, indices);
     }
 
-    dx = dy = dz = 0;
-    rx = ry = rz = 0; rot = 0;
-
     cardx = cardy = 0;
     mausx = mausy = 0;
     cardSelected = false;
@@ -45,53 +41,26 @@ void Tema1::Update(float deltaTimeSeconds) {
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
     glViewport(0, 0, res.x, res.y);
 
-    glm::mat4 model =
-        transform3D::Translate(-2.5f, 0.5f, -1.5f)
-      * transform3D::Translate(dx, dy, dz)
-      * transform3D::RotateOZ(rz)
-      * transform3D::RotateOY(ry)
-      * transform3D::RotateOX(rx);
-    RenderMesh(meshes["box"], shaders["VertexNormal"], model);
+    // glm::mat4 model =
+    //     transform3D::Translate(-2.5f, 0.5f, -1.5f)
+    //   * transform3D::Translate(dx, dy, dz)
+    //   * transform3D::RotateOZ(rz)
+    //   * transform3D::RotateOY(ry)
+    //   * transform3D::RotateOX(rx);
+    // RenderMesh(meshes["box"], shaders["VertexNormal"], model);
 
-    model =
-        transform3D::Translate(0, 2, 0)
-      * transform3D::Translate(cardx, cardy, 0);
-    RenderMesh(meshes["testcard"], shaders["VertexNormal"], model);
+    // model =
+    //     transform3D::Translate(0, 2, 0)
+    //   * transform3D::Translate(cardx, cardy, 0);
+    RenderMesh(meshes["testcard"], shaders["VertexNormal"], glm::mat4(1));
 }
 
 void Tema1::FrameEnd() {}
 
-void Tema1::UpdRotation(float theta) {
-    switch (rot) {
-    case 0:
-        rx += theta;
-        break;
-    case 1:
-        ry += theta;
-        break;
-    case 2:
-        rz += theta;
-        break;
-    default:
-        break;
-    }
-}
-
 void Tema1::OnInputUpdate(float deltaTime, int mods) {
-    if (window->KeyHold(GLFW_KEY_W))    dz -= deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_A))    dx -= deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_S))    dz += deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_D))    dx += deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_R))    dy += deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_F))    dy -= deltaTime * 5;
-    if (window->KeyHold(GLFW_KEY_Q))    UpdRotation(-5 * deltaTime);
-    if (window->KeyHold(GLFW_KEY_E))    UpdRotation(+5 * deltaTime);
 }
 
 void Tema1::OnKeyPress(int key, int mods) {
-    if (key == GLFW_KEY_T)
-        rot = (rot + 1) % 3;
-
     // if (key == GLFW_KEY_P) printf(
     //     "Card: %4d %4d\nMaus: %4d %4d %4d %4d\n",
     //     cardx, cardy,
@@ -114,7 +83,6 @@ void Tema1::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
     if (deltaX <  5 && deltaY <  5)
     if (deltaX > -5 && deltaY > -5)
     if (cardSelected) {
-        cout << "muie\n";
         cardx += deltaX / 10;
         cardy -= deltaY / 10;
     }

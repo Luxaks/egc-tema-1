@@ -24,12 +24,7 @@ namespace m1 {
         void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
         void OnWindowResize(int width, int height) override;
 
-        void UpdRotation(float theta);
-
     protected:
-        float dx, dy, dz;
-        float rx, ry, rz; int rot;
-
         float cardx, cardy;
         int mausx, mausy, maudx, maudy;
         bool cardSelected;

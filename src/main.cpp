@@ -22,6 +22,7 @@
     PREFER_DISCRETE_GPU_AMD;
 #endif
 
+#include "tema1/tema1.h"
 
 std::string GetParentDir(const std::string &filePath)
 {
@@ -44,7 +45,7 @@ int main(int argc, char **argv)
     (void)Engine::Init(wp);
 
     // Create a new 3D world and start running it
-    World *world = new gfxc::SimpleScene();
+    World *world = new m1::Tema1();
 
     world->Init();
     world->Run();
