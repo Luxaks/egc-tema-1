@@ -1,12 +1,18 @@
 #pragma once
 
+#include "tema1/utils.h"
+#include "tema1/card/card.h"
+
 #include "components/simple_scene.h"
+
+#include <iostream>
+#include <vector>
 
 namespace m1 {
     class Tema1 : public gfxc::SimpleScene {
     public:
         Tema1();
-        ~Tema1();
+       ~Tema1();
 
         void Init() override;
 
@@ -28,5 +34,6 @@ namespace m1 {
         float cardx, cardy;
         int mausx, mausy, maudx, maudy;
         bool cardSelected;
+        std::vector<Card*> cards;
     };
 }

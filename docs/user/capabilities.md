@@ -1,4 +1,4 @@
--   **[Docs home](../home.md)**
+- **[Docs home](../home.md)**
 
 # Checking your graphics capabilities
 

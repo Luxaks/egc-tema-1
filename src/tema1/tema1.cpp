@@ -1,7 +1,5 @@
 #include "tema1.h"
 
-#include <iostream>
-
 using namespace std;
 using namespace m1;
 
@@ -9,50 +7,54 @@ Tema1::Tema1() {}
 Tema1::~Tema1() {}
 
 void Tema1::Init() {
-    meshes["box"] = new Mesh("box");
-    meshes["box"]->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "box.obj");
+    glm::ivec2 resolution = window->GetResolution();
+    auto camera = GetSceneCamera();
+    camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
+    camera->SetPosition(glm::vec3(0, 0, 50));
+    camera->SetRotation(glm::vec3(0, 0, 0));
+    camera->Update();
+    GetCameraInput()->SetActive(false);
 
-    {
-        vector<VertexFormat> vertices = {
-            VertexFormat(glm::vec3(0,0,0)),
-            VertexFormat(glm::vec3(1,0,0)),
-            VertexFormat(glm::vec3(1,-1,0)),
-            VertexFormat(glm::vec3(0,-1,0))
-        };
-        vector<unsigned int> indices {
-            0, 1, 2,
-            0, 2, 3
-        };
-        meshes["testcard"] = new Mesh("testcard");
-        meshes["testcard"]->InitFromData(vertices, indices);
-    }
+    // meshes["box"] = new Mesh("box");
+    // meshes["box"]->LoadMesh(PATH_JOIN(window->props.selfDir, RESOURCE_PATH::MODELS, "primitives"), "box.obj");
+
+    // {
+    //     vector<VertexFormat> vertices = {
+    //         VertexFormat(glm::vec3(0,0,0)),
+    //         VertexFormat(glm::vec3(1,0,0)),
+    //         VertexFormat(glm::vec3(1,-1,0)),
+    //         VertexFormat(glm::vec3(0,-1,0))
+    //     };
+    //     vector<unsigned int> indices {
+    //         0, 1, 2,
+    //         0, 2, 3
+    //     };
+    //     meshes["testcard"] = new Mesh("testcard");
+    //     meshes["testcard"]->InitFromData(vertices, indices);
+    // }
 
     cardx = cardy = 0;
     mausx = mausy = 0;
     cardSelected = false;
+
+    cards.push_back(new Card());
+    cards.push_back(new Card("test", glm::vec3(0,1,0)));
 }
 
-void Tema1::FrameStart() {}
-
-void Tema1::Update(float deltaTimeSeconds) {
-    glm::ivec2 res = window->GetResolution();
-
+void Tema1::FrameStart() {
     glClearColor(176 / 255.0, 57 / 255.0, 57 / 255.0, 0.7);
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
+    
+    glm::ivec2 res = window->GetResolution();
     glViewport(0, 0, res.x, res.y);
+}
 
-    // glm::mat4 model =
-    //     transform3D::Translate(-2.5f, 0.5f, -1.5f)
-    //   * transform3D::Translate(dx, dy, dz)
-    //   * transform3D::RotateOZ(rz)
-    //   * transform3D::RotateOY(ry)
-    //   * transform3D::RotateOX(rx);
-    // RenderMesh(meshes["box"], shaders["VertexNormal"], model);
-
-    // model =
-    //     transform3D::Translate(0, 2, 0)
-    //   * transform3D::Translate(cardx, cardy, 0);
-    RenderMesh(meshes["testcard"], shaders["VertexNormal"], glm::mat4(1));
+void Tema1::Update(float deltaTimeSeconds) {
+    int i = 0;
+    for (Card* &c : cards) {
+        RenderMesh2D(c->GetMesh(), shaders["VertexColor"], transform::Translate(150 + i, 250));
+        i += 200;
+    }
 }
 
 void Tema1::FrameEnd() {}

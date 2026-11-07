@@ -1,15 +1,23 @@
 # Home
 
-Welcome! This is the home page for user documentation (in the `user` directory) and developer documentation (in the `dev` directory).
+This is the (updated) documentation of the project, containing user tutorials and development progress.
 
+## Installation tutorial
 
-## User documentation
+You can go to [this page](user/prerequisites.md) in order to find the required dependencies for building and running the application.
 
--   [Introduction](user/intro.md)
--   [Checking your graphics capabilities](user/checking_capabilities.md)
+### Graphics capabilities
 
+This project requires OpenGL version ***3.3 core profile*** or newer (version over ***4.3 core profile*** preferred). If you have a computer manufactured within the last few years, you should be safe. ***If you're not sure,*** follow the steps in [this guide](user/capabilities.md) to find out.
 
-## Developer documentation
+## Gameplay tutorial
 
--   [Updating dependencies](dev/updating_deps.md)
--   [Running on WSL2](dev/running_on_wsl2.md)
+In general, my recreation attempts to implement most of the base mechanics in the original game
+
+If you are unfamiliar with the gameplay of GI TCG, you can find a guide on [this page](user/gameplay.md).
+
+## Development
+
+You can see a list of sources [here](dev/sources.md).
+
+You can read about my progress [here](dev/progress.md).
