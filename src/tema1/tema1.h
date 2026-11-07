@@ -1,7 +1,8 @@
 #pragma once
 
 #include "tema1/utils.h"
-#include "tema1/card/card.h"
+#include "tema1/sprites/dice.h"
+#include "tema1/sprites/card/card.h"
 
 #include "components/simple_scene.h"
 
@@ -31,9 +32,16 @@ namespace m1 {
         void OnWindowResize(int width, int height) override;
 
     protected:
+        glm::vec2 res;
+
         float cardx, cardy;
         int mausx, mausy, maudx, maudy;
         bool cardSelected;
+        Card *selected;
+
         std::vector<Card*> cards;
+        Mesh *hex, *hexborder;
+
+        Element diceroll;
     };
 }

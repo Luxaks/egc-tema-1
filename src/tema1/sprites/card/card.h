@@ -12,6 +12,13 @@ namespace m1 {
 
         Mesh* GetMesh();
         std::string GetName();
+        glm::vec3 GetCoords();
+        void SetCoords(float x, float y);
+
+        void Update(float deltaTime);
+        Card* OnMouseBtnPress(float mouseX, float mouseY);
+        void OnMouseBtnMove(float deltaX, float deltaY);
+        void OnMouseBtnRelease();
 
     private:
 
@@ -20,5 +27,6 @@ namespace m1 {
         std::string name;
         Element applied;
         Mesh *mesh;
+        glm::vec3 pos;
     };
 }

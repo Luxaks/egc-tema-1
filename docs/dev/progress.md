@@ -17,5 +17,8 @@ Due to the nature of my workflow, Git commits don't align exactly with these (si
 - Updated main game class
 - Implemented some base functionalities (card mesh transform and draw, base card class, some utils)
 - Improved file structure and pipeline
+- Extend input detection to objects
+- Learn (through trial and error) that the resolution used by the model matrix is actually 1280x720
+- Move cards using mouse (might be broken due to weird mouse input detection?)
 
 ## Day 3

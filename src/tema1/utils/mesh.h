@@ -6,8 +6,8 @@
 #include "utils/glm_utils.h"
 
 #include <vector>
-#include <string>
 
 namespace tmesh {
-    Mesh* CreateSquare(const std::string &name, glm::vec3 leftBottomCorner, float length, glm::vec3 color, bool fill);
+    Mesh* CreateSquare(float length, glm::vec3 color, bool fill, float z);
+    Mesh* CreateHex(float length, glm::vec3 color, bool fill, float z);
 }
