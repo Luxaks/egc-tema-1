@@ -1,21 +1,20 @@
 #pragma once
 
 #include "tema1/utils.h"
+#include "tema1/core/scene.h"
 #include "tema1/sprites/dice.h"
 #include "tema1/sprites/card/card.h"
-
-#include "components/simple_scene.h"
+#include "tema1/sprites/card/hero.h"
 
 #include <iostream>
 #include <vector>
 
 namespace m1 {
-    class Tema1 : public gfxc::SimpleScene {
+    class Game : public Scene {
     public:
-        Tema1();
-       ~Tema1();
-
         void Init() override;
+
+        void RenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = false) override;
 
     private:
         void FrameStart() override;
@@ -33,15 +32,20 @@ namespace m1 {
 
     protected:
         glm::vec2 res;
+        TRender *txt;
 
         float cardx, cardy;
         int mausx, mausy, maudx, maudy;
-        bool cardSelected;
-        Card *selected;
+        Card *selected; Hero *active;
+
+        float timePassed;
+        bool enableDiceCycle;
 
         std::vector<Card*> cards;
         Mesh *hex, *hexborder;
 
-        Element diceroll;
+        value::Element diceroll;
+
+        Mesh *circle, *heart;
     };
 }

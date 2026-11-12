@@ -6,8 +6,21 @@
 #include "utils/glm_utils.h"
 
 #include <vector>
+#include <numeric>
 
-namespace tmesh {
-    Mesh* CreateSquare(float length, glm::vec3 color, bool fill, float z);
-    Mesh* CreateHex(float length, glm::vec3 color, bool fill, float z);
+namespace mesh {
+    inline double Theta(int n, int i) {
+        return 2 * i * M_PI / n;
+    }
+
+    Mesh* CreatePoly(int n, float r, float z, glm::vec3 color, bool fill);
+    Mesh* CreateHeart(int n, float r, float z, glm::vec3 color, bool fill);
+
+    Mesh* CreateAnemo(float z);
+    Mesh* CreateGeo(float z);
+    Mesh* CreateElectro(float z);
+    Mesh* CreateDendro(float z);
+    Mesh* CreateHydro(float z);
+    Mesh* CreatePyro(float z);
+    Mesh* CreateCryo(float z);
 }

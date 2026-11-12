@@ -1,19 +1,22 @@
 #pragma once
 
 #include "tema1/utils.h"
+#include "tema1/core/scene.h"
+
+#include <iostream>
 
 namespace m1 {
     class Card {
     public:
-        Card();
+        Card(const std::string &name, value::CardState next, Scene *scene);
        ~Card();
-
-        Card(const std::string &name, glm::vec3 color);
 
         Mesh* GetMesh();
         std::string GetName();
+        value::CardState GetState();
         glm::vec3 GetCoords();
         void SetCoords(float x, float y);
+        void SetZ(float z);
 
         void Update(float deltaTime);
         Card* OnMouseBtnPress(float mouseX, float mouseY);
@@ -23,10 +26,10 @@ namespace m1 {
     private:
 
     protected:
-        int health;
+        Scene *scene;
         std::string name;
-        Element applied;
         Mesh *mesh;
         glm::vec3 pos;
+        value::CardState state, next;
     };
 }

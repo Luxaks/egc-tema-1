@@ -4,7 +4,7 @@
 #include "core/engine.h"
 #include "components/simple_scene.h"
 
-#include "tema1/tema1.h"
+#include "tema1/game.h"
 
 #ifdef _WIN32
     PREFER_DISCRETE_GPU_NVIDIA;
@@ -33,7 +33,7 @@ int main(int argc, char **argv)
     (void)Engine::Init(wp);
 
     // Create a new 3D world and start running it
-    World *world = new m1::Tema1();
+    World *world = new m1::Game();
 
     world->Init();
     world->Run();

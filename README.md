@@ -6,6 +6,8 @@ This project uses the [UPB Graphics Framework](https://github.com/UPB-Graphics/g
 
 You can check out the [documentation](docs/home.md) for more information.
 
+This project is hosted on my [GitHub](https://github.com/Luxaks/egc-tema-1/).
+
 ## Prerequisites
 
 If you are new to this project, go to the [tutorial](docs/user/prerequisites.md) to make sure you have all the dependencies on your computer.

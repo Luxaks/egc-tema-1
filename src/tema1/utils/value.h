@@ -1,0 +1,52 @@
+#pragma once
+
+#include "utils/glm_utils.h"
+
+#include <vector>
+
+namespace value {
+    enum Element {
+        OMNI,       // omni element is also used for the "matching" element type
+
+        ANEMO,
+        GEO,
+        ELECTRO,
+        DENDRO,
+        HYDRO,
+        PYRO,
+        CRYO,
+
+        NONE,       // none element can also act as enum length, excepting itself
+                    // it is also used for the "any" element type
+
+        ENERGY,     // for elemental burst
+
+        ELEM_LENGTH
+    };
+
+    const std::vector<glm::vec3> eColors =
+    {
+        glm::vec3(0xe1/255.0, 0xdb/255.0, 0xcc/255.0),
+        glm::vec3(0x41/255.0, 0xab/255.0, 0x9e/255.0),
+        glm::vec3(0xa7/255.0, 0x8f/255.0, 0x49/255.0),
+        glm::vec3(0x90/255.0, 0x6e/255.0, 0xa5/255.0),
+        glm::vec3(0x82/255.0, 0xa0/255.0, 0x46/255.0),
+        glm::vec3(0x4b/255.0, 0x6f/255.0, 0x99/255.0),
+        glm::vec3(0xa6/255.0, 0x61/255.0, 0x48/255.0),
+        glm::vec3(0x77/255.0, 0xa1/255.0, 0xa1/255.0),
+        glm::vec3(0x64/255.0, 0x64/255.0, 0x64/255.0),
+    };
+
+    enum CardState {
+        HAND,           // card is in hand
+
+        SUPPORT,        // card is played as a support card
+        SUMMON,         // card is played as a summon
+        EQUIP,          // card is played as an equipment
+
+        INACTIVE,       // card is an inactive character
+        ACTIVE,         // card is the active character
+
+        CS_LENGTH
+    };
+}

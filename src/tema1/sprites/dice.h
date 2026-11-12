@@ -12,8 +12,8 @@ namespace m1 {
             srand(time(nullptr));
         }
     
-        inline static Element Roll() {
-            return static_cast<Element>(rand() % Element::NONE);
+        inline static value::Element Roll() {
+            return static_cast<value::Element>(rand() % value::Element::NONE);
         }
     };
 }
