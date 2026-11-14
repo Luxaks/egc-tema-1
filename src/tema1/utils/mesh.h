@@ -1,5 +1,8 @@
 #pragma once
 
+#include "tema1/utils/transform.h"
+#include "tema1/utils/value.h"
+
 #include "core/engine.h"
 #include "core/gpu/mesh.h"
 #include "utils/gl_utils.h"
@@ -15,6 +18,7 @@ namespace mesh {
 
     Mesh* CreatePoly(int n, float r, float z, glm::vec3 color, bool fill);
     Mesh* CreateHeart(int n, float r, float z, glm::vec3 color, bool fill);
+    Mesh* CreateElement(value::Element elem, float z);
 
     Mesh* CreateAnemo(float z);
     Mesh* CreateGeo(float z);
@@ -23,4 +27,8 @@ namespace mesh {
     Mesh* CreateHydro(float z);
     Mesh* CreatePyro(float z);
     Mesh* CreateCryo(float z);
+
+    Mesh* CreateOmni(float z);
+    Mesh* CreateNone(float z);
+    Mesh* CreateEnergy(float z);
 }

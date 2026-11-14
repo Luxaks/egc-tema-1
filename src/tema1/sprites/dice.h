@@ -13,7 +13,7 @@ namespace m1 {
         }
     
         inline static value::Element Roll() {
-            return static_cast<value::Element>(rand() % value::Element::NONE);
+            return value::asElem(rand() % value::Element::NONE);
         }
     };
 }

@@ -21,8 +21,10 @@ namespace value {
 
         ENERGY,     // for elemental burst
 
-        ELEM_LENGTH
+        EL_LENGTH
     };
+
+    inline Element asElem(int e) { return static_cast<Element>(e); }
 
     const std::vector<glm::vec3> eColors =
     {
@@ -48,5 +50,14 @@ namespace value {
         ACTIVE,         // card is the active character
 
         CS_LENGTH
+    };
+
+    enum Layer {
+        BOARD,
+        CARD,
+        DICE,
+        ELEMENT,
+
+        LY_LENGTH
     };
 }

@@ -65,39 +65,175 @@ Mesh* mesh::CreateHeart(int n, float r, float z, glm::vec3 color, bool fill) {
     return heart;
 }
 
-Mesh* mesh::CreateAnemo(float z) {
+Mesh *mesh::CreateElement(value::Element elem, float z) {
+    switch (elem) {
+    case value::Element::ANEMO:
+        return CreateAnemo(z);
+        break;
+    case value::Element::GEO:
+        return CreateGeo(z);
+        break;
+    case value::Element::ELECTRO:
+        return CreateElectro(z);
+        break;
+    case value::Element::DENDRO:
+        return CreateDendro(z);
+        break;
+    case value::Element::HYDRO:
+        return CreateHydro(z);
+        break;
+    case value::Element::PYRO:
+        return CreatePyro(z);
+        break;
+    case value::Element::CRYO:
+        return CreateCryo(z);
+        break;
+    case value::Element::OMNI:
+        return CreateOmni(z);
+        break;
+    case value::Element::NONE:
+        return CreateNone(z);
+        break;
+    case value::Element::ENERGY:
+        return CreateEnergy(z);
+        break;
+    default:
+        return nullptr;
+        break;
+    }
+}
 
+Mesh* mesh::CreateAnemo(float z) {
+    Mesh* anemo = new Mesh("anemo");
+    glm::vec3 color = glm::vec3(0xab/255.0, 0xf4/255.0, 0xcf/255.0);
+
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3(-0.30,  0.95, z), color),        // 0-5: wing 1 left
+        VertexFormat(glm::vec3(-0.60,  0.75, z), color),
+        VertexFormat(glm::vec3(-0.40,  0.75, z), color),
+        VertexFormat(glm::vec3(-0.35,  0.35, z), color),
+        VertexFormat(glm::vec3(-0.55,  0.35, z), color),
+        VertexFormat(glm::vec3(-0.10,  0.05, z), color),
+
+        VertexFormat(glm::vec3(-0.75,  0.65, z), color),        // 6-12: wing 2 left
+        VertexFormat(glm::vec3(-0.80,  0.45, z), color),
+        VertexFormat(glm::vec3(-0.65,  0.40, z), color),
+        VertexFormat(glm::vec3(-0.80,  0.20, z), color),
+        VertexFormat(glm::vec3(-0.45,  0.15, z), color),
+        VertexFormat(glm::vec3(-0.60,  0.05, z), color),
+        VertexFormat(glm::vec3(-0.20,  0.00, z), color),
+
+        VertexFormat(glm::vec3(-0.90,  0.30, z), color),        // 13-20: wing 3 left
+        VertexFormat(glm::vec3(-0.95,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.80,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.90, -0.10, z), color),
+        VertexFormat(glm::vec3(-0.65,  0.00, z), color),
+        VertexFormat(glm::vec3(-0.70, -0.25, z), color),
+        VertexFormat(glm::vec3(-0.50, -0.25, z), color),
+        VertexFormat(glm::vec3(-0.25, -0.10, z), color),
+        
+        VertexFormat(glm::vec3( 0.30,  0.95, z), color),        // 21-26: wing 1 right
+        VertexFormat(glm::vec3( 0.60,  0.75, z), color),
+        VertexFormat(glm::vec3( 0.40,  0.75, z), color),
+        VertexFormat(glm::vec3( 0.35,  0.35, z), color),
+        VertexFormat(glm::vec3( 0.55,  0.35, z), color),
+        VertexFormat(glm::vec3( 0.10,  0.05, z), color),
+        
+        VertexFormat(glm::vec3( 0.75,  0.65, z), color),        // 27-33: wing 2 right
+        VertexFormat(glm::vec3( 0.80,  0.45, z), color),
+        VertexFormat(glm::vec3( 0.65,  0.40, z), color),
+        VertexFormat(glm::vec3( 0.80,  0.20, z), color),
+        VertexFormat(glm::vec3( 0.45,  0.15, z), color),
+        VertexFormat(glm::vec3( 0.60,  0.05, z), color),
+        VertexFormat(glm::vec3( 0.20,  0.00, z), color),
+
+        VertexFormat(glm::vec3( 0.90,  0.30, z), color),        // 34-41: wing 3 right
+        VertexFormat(glm::vec3( 0.95,  0.10, z), color),
+        VertexFormat(glm::vec3( 0.80,  0.10, z), color),
+        VertexFormat(glm::vec3( 0.90, -0.10, z), color),
+        VertexFormat(glm::vec3( 0.65,  0.00, z), color),
+        VertexFormat(glm::vec3( 0.70, -0.25, z), color),
+        VertexFormat(glm::vec3( 0.50, -0.25, z), color),
+        VertexFormat(glm::vec3( 0.25, -0.10, z), color),
+
+        VertexFormat(glm::vec3( 0.20, -0.05, z), color),        // 42-48: base
+        VertexFormat(glm::vec3(-0.20, -0.05, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.45, z), color),
+        VertexFormat(glm::vec3( 0.30, -0.50, z), color),
+        VertexFormat(glm::vec3(-0.30, -0.50, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.55, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.90, z), color),
+    };
+
+    std::vector<unsigned int> indices = {
+         0,  1,  2,     // wing 1 left
+         1,  3,  2,
+         1,  4,  3,
+         4,  5,  3,
+         6,  7,  8,     // wing 2 left
+         7,  9,  8,
+         9, 10,  8,
+         9, 11, 10,
+        11, 12, 10,
+        13, 14, 15,     // wing 3 left
+        14, 16, 15,
+        16, 17, 15,
+        16, 18, 17,
+        18, 19, 17,
+        19, 20, 17,
+        21, 22, 23,     // wing 1 right
+        22, 24, 23,
+        22, 25, 24,
+        25, 26, 24,
+        27, 28, 29,     // wing 2 right
+        28, 30, 29,
+        30, 31, 29,
+        30, 32, 31,
+        32, 33, 31,
+        34, 35, 36,     // wing 3 right
+        35, 37, 36,
+        37, 38, 36,
+        37, 39, 38,
+        39, 40, 38,
+        40, 41, 38,
+        42, 43, 44,     // base
+        45, 47, 48,
+        47, 46, 48,
+    };
+    
+    anemo->InitFromData(vertices, indices);
+    return anemo;
 }
 
 Mesh* mesh::CreateGeo(float z) {
     Mesh* geo = new Mesh("geo");
     glm::vec3 color = glm::vec3(0xf1/255.0, 0xd9/255.0, 0x62/255.0);
 
-    std::vector<VertexFormat> vertices;
-    
-    vertices.push_back(VertexFormat(glm::vec3( 1.00,  0.00, z), color));        // 0-3: big point
-    vertices.push_back(VertexFormat(glm::vec3( 0.00,  1.00, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-1.00,  0.00, z), color));
-    vertices.push_back(VertexFormat(glm::vec3( 0.00, -1.00, z), color));
-    
-    vertices.push_back(VertexFormat(glm::vec3( 0.75, -0.25, z), color));        // 4, 5: big triangle corner
-    vertices.push_back(VertexFormat(glm::vec3(-0.75,  0.25, z), color));
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 1.00,  0.00, z), color),        // 0-3: big point
+        VertexFormat(glm::vec3( 0.00,  1.00, z), color),
+        VertexFormat(glm::vec3(-1.00,  0.00, z), color),
+        VertexFormat(glm::vec3( 0.00, -1.00, z), color),
 
-    vertices.push_back(VertexFormat(glm::vec3( 0.70, -0.30, z), color));        // 6-9:`small triangle corner
-    vertices.push_back(VertexFormat(glm::vec3( 0.60, -0.15, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-0.70,  0.30, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-0.60,  0.15, z), color));
-    
-    vertices.push_back(VertexFormat(glm::vec3( 0.50,  0.00, z), color));        // 10-13: small point
-    vertices.push_back(VertexFormat(glm::vec3( 0.00,  0.50, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-0.50,  0.00, z), color));
-    vertices.push_back(VertexFormat(glm::vec3( 0.00, -0.50, z), color));
-    
-    vertices.push_back(VertexFormat(glm::vec3( 0.05, -0.20, z), color));        // 14-17: centre triangles
-    vertices.push_back(VertexFormat(glm::vec3( 0.40,  0.10, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-0.05,  0.20, z), color));
-    vertices.push_back(VertexFormat(glm::vec3(-0.40,  0.10, z), color));
-    
+        VertexFormat(glm::vec3( 0.75, -0.25, z), color),        // 4, 5: big triangle corner
+        VertexFormat(glm::vec3(-0.75,  0.25, z), color),
+
+        VertexFormat(glm::vec3( 0.70, -0.30, z), color),        // 6-9:`small triangle corner
+        VertexFormat(glm::vec3( 0.60, -0.15, z), color),
+        VertexFormat(glm::vec3(-0.70,  0.30, z), color),
+        VertexFormat(glm::vec3(-0.60,  0.15, z), color),
+
+        VertexFormat(glm::vec3( 0.50,  0.00, z), color),        // 10-13: small point
+        VertexFormat(glm::vec3( 0.00,  0.60, z), color),
+        VertexFormat(glm::vec3(-0.50,  0.00, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.60, z), color),
+
+        VertexFormat(glm::vec3( 0.10, -0.10, z), color),        // 14-17: centre triangles
+        VertexFormat(glm::vec3( 0.40,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.10,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.40, -0.10, z), color),
+    };
+
     std::vector<unsigned int> indices = {
          0,  1,  4,
          2,  3,  5,
@@ -114,95 +250,224 @@ Mesh* mesh::CreateGeo(float z) {
 }
 
 Mesh* mesh::CreateElectro(float z) {
+    Mesh* electro = new Mesh("electro");
+    glm::vec3 color = glm::vec3(0xde/255.0, 0xba/255.0, 0xff/255.0);    // debaff ICANT
 
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices;
+    
+    for (int i = 0; i < 3; i++) {
+        glm::mat3 r = transform::Rotate(i * 2 * M_PI / 3);
+
+        vertices.push_back(VertexFormat(r * glm::vec3(0.65,  0.70, z), color));     // 9i+0,1,2: outer
+        vertices.push_back(VertexFormat(r * glm::vec3(0.00,  0.95, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(0.90,  0.20, z), color));
+
+        vertices.push_back(VertexFormat(r * glm::vec3(0.70,  0.10, z), color));     // 9i+3,4,5: inner
+        vertices.push_back(VertexFormat(r * glm::vec3(0.45,  0.50, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(0.40, -0.25, z), color));
+
+        vertices.push_back(VertexFormat(r * glm::vec3(0.40, -0.05, z), color));     // 9i+6,7,8: bridge
+        vertices.push_back(VertexFormat(r * glm::vec3(0.45,  0.20, z), color));
+
+        vertices.push_back(VertexFormat(r * glm::vec3(0.20,  0.00, z), color));     // 9i+8:     centre
+
+        for (int j = 0; j < 9; j++) indices.push_back(9 * i + j);
+    }
+
+    indices.push_back( 8);
+    indices.push_back(17);
+    indices.push_back(26);
+
+    electro->InitFromData(vertices, indices);
+    return electro;
 }
 
 Mesh* mesh::CreateDendro(float z) {
+    Mesh* dendro = new Mesh("dendro");
+    glm::vec3 color = glm::vec3();
 
+    // std::vector<VertexFormat> vertices;
+
+    // std::vector<unsigned int> indices;
+
+    // dendro->InitFromData(vertices, indices);
+    return dendro;
 }
 
 Mesh* mesh::CreateHydro(float z) {
+    Mesh* hydro = new Mesh("hydro");
+    glm::vec3 color = glm::vec3(0x05/255.0, 0xe4/255.0, 0xfd/255.0);
 
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3(-0.70,  0.05, z), color),        // 0-7: big circle
+        VertexFormat(glm::vec3(-0.75,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.90,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.95,  0.05, z), color),
+        VertexFormat(glm::vec3(-0.95, -0.10, z), color),
+        VertexFormat(glm::vec3(-0.90, -0.15, z), color),
+        VertexFormat(glm::vec3(-0.75, -0.15, z), color),
+        VertexFormat(glm::vec3(-0.70, -0.10, z), color),
+
+        VertexFormat(glm::vec3(-0.55, -0.40, z), color),        // 8-15: small circle
+        VertexFormat(glm::vec3(-0.60, -0.35, z), color),
+        VertexFormat(glm::vec3(-0.70, -0.35, z), color),
+        VertexFormat(glm::vec3(-0.75, -0.40, z), color),
+        VertexFormat(glm::vec3(-0.75, -0.50, z), color),
+        VertexFormat(glm::vec3(-0.70, -0.55, z), color),
+        VertexFormat(glm::vec3(-0.60, -0.55, z), color),
+        VertexFormat(glm::vec3(-0.55, -0.50, z), color),
+
+        VertexFormat(glm::vec3( 0.10, -0.55, z), color),        // 16-31: small swirl
+        VertexFormat(glm::vec3( 0.30, -0.55, z), color),
+        VertexFormat(glm::vec3( 0.30, -0.30, z), color),
+        VertexFormat(glm::vec3( 0.10, -0.10, z), color),
+        VertexFormat(glm::vec3( 0.10, -0.40, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.10, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.20, z), color),
+        VertexFormat(glm::vec3(-0.40, -0.20, z), color),
+        VertexFormat(glm::vec3(-0.10, -0.20, z), color),
+        VertexFormat(glm::vec3(-0.40, -0.60, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.30, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.80, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.60, z), color),
+        VertexFormat(glm::vec3(-0.10, -0.70, z), color),
+        VertexFormat(glm::vec3( 0.15, -0.80, z), color),
+        VertexFormat(glm::vec3( 0.25, -0.70, z), color),
+
+        VertexFormat(glm::vec3(-0.50, -0.70, z), color),        // 32-49: big swirl outer
+        VertexFormat(glm::vec3(-0.50, -0.80, z), color),
+        VertexFormat(glm::vec3(-0.30, -0.90, z), color),
+        VertexFormat(glm::vec3(-0.30, -1.00, z), color),
+        VertexFormat(glm::vec3( 0.20, -0.90, z), color),
+        VertexFormat(glm::vec3( 0.40, -1.00, z), color),
+        VertexFormat(glm::vec3( 0.75, -0.35, z), color),
+        VertexFormat(glm::vec3( 1.00, -0.40, z), color),
+        VertexFormat(glm::vec3( 1.00,  0.30, z), color),
+        VertexFormat(glm::vec3( 0.75,  0.20, z), color),
+        VertexFormat(glm::vec3( 0.35,  0.95, z), color),
+        VertexFormat(glm::vec3( 0.35,  0.60, z), color),
+        VertexFormat(glm::vec3(-0.35,  0.95, z), color),
+        VertexFormat(glm::vec3(-0.35,  0.60, z), color),
+        VertexFormat(glm::vec3(-0.95,  0.45, z), color),
+        VertexFormat(glm::vec3(-0.70,  0.25, z), color),
+        VertexFormat(glm::vec3(-0.90,  0.30, z), color),
+        VertexFormat(glm::vec3(-0.85,  0.25, z), color),
+
+        VertexFormat(glm::vec3( 0.45, -0.65, z), color),        // 50-59: big swirl inner
+        VertexFormat(glm::vec3( 0.65, -0.45, z), color),
+        VertexFormat(glm::vec3( 0.65,  0.00, z), color),
+        VertexFormat(glm::vec3( 0.45, -0.10, z), color),
+        VertexFormat(glm::vec3( 0.30,  0.10, z), color),
+        VertexFormat(glm::vec3( 0.25,  0.40, z), color),
+        VertexFormat(glm::vec3(-0.25,  0.40, z), color),
+        VertexFormat(glm::vec3(-0.25,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.35,  0.30, z), color),
+        VertexFormat(glm::vec3(-0.35,  0.20, z), color),
+    };
+
+    std::vector<unsigned int> indices = {
+         0,  1,  4,     // big circle
+         1,  2,  4,
+         2,  3,  4,
+         4,  5,  0,
+         5,  6,  0,
+         6,  7,  0,
+         8,  9, 12,     // small circle
+         9, 10, 12,
+        10, 11, 12,
+        12, 13,  8,
+        13, 14,  8,
+        14, 15,  8,
+        16, 17, 18,     // small swirl
+        16, 18, 19,
+        20, 19, 21,
+        22, 21, 23,
+        24, 23, 25,
+        26, 25, 27,
+        28, 27, 29,
+        29, 27, 30,
+        29, 30, 31,
+        32, 33, 34,     // big swirl outer
+        35, 34, 33,
+        34, 35, 36,
+        37, 36, 35,
+        37, 38, 36,
+        37, 39, 38,
+        39, 40, 41,
+        38, 39, 41,
+        40, 42, 41,
+        42, 43, 41,
+        42, 44, 43,
+        44, 45, 43,
+        44, 46, 45,
+        46, 47, 45,
+        47, 46, 48,
+        47, 48, 49,
+        50, 51, 52,     // big swirl inner
+        50, 52, 53,
+        52, 54, 53,
+        52, 55, 54,
+        55, 56, 54,
+        56, 57, 54,
+        57, 56, 58,
+        57, 58, 59,
+    };
+
+    hydro->InitFromData(vertices, indices);
+    return hydro;
 }
 
-// fix this!!
 Mesh* mesh::CreatePyro(float z) {
     Mesh* pyro = new Mesh("pyro");
     glm::vec3 color = glm::vec3(0xff/255.0, 0xa9/255.0, 0x70/255.0);
     
-    std::vector<VertexFormat> vertices;
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.00,  1.00, z), color),        // 0-2: top middle
+        VertexFormat(glm::vec3(-0.30,  0.50, z), color),
+        VertexFormat(glm::vec3( 0.40,  0.10, z), color),
+        
+        VertexFormat(glm::vec3(-0.50,  0.50, z), color),        // 3-5: top left
+        VertexFormat(glm::vec3(-0.80, -0.10, z), color),
+        VertexFormat(glm::vec3(-0.05,  0.25, z), color),
 
-    vertices.push_back(VertexFormat(glm::vec3( 1.00,  0.00, z), color));    //  0
-    vertices.push_back(VertexFormat(glm::vec3(-0.30,  0.50, z), color));    //  1
-    vertices.push_back(VertexFormat(glm::vec3( 0.35,  0.10, z), color));    //  2
+        VertexFormat(glm::vec3( 0.80,  0.30, z), color),        // 6-8: top right
+        VertexFormat(glm::vec3( 0.25,  0.65, z), color),
+        VertexFormat(glm::vec3( 0.65, -0.05, z), color),
 
-                                                                            //  2
-    vertices.push_back(VertexFormat(glm::vec3( 0.00,  0.00, z), color));    //  3
-    vertices.push_back(VertexFormat(glm::vec3( 0.55, -0.20, z), color));    //  4
+        VertexFormat(glm::vec3( 0.20,  0.00, z), color),        // 9-12: centre upper
+        VertexFormat(glm::vec3(-0.30, -0.05, z), color),
+        VertexFormat(glm::vec3( 0.05, -0.15, z), color),
+        VertexFormat(glm::vec3( 0.25, -0.40, z), color),
 
-    vertices.push_back(VertexFormat(glm::vec3( 0.30,  0.65, z), color));    //  5
-                                                                            //  4
-    vertices.push_back(VertexFormat(glm::vec3( 0.80,  0.20, z), color));    //  6
+        VertexFormat(glm::vec3(-0.05, -0.45, z), color),        // 13-16: centre lower
+        VertexFormat(glm::vec3(-0.25, -0.20, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.60, z), color),
+        VertexFormat(glm::vec3( 0.25, -0.55, z), color),
 
-                                                                            //  4
-    vertices.push_back(VertexFormat(glm::vec3( 0.30, -0.60, z), color));    //  7
-    vertices.push_back(VertexFormat(glm::vec3( 0.50, -0.50, z), color));    //  8
+        VertexFormat(glm::vec3( 0.00, -1.00, z), color),        // 17: bottom point
 
-    vertices.push_back(VertexFormat(glm::vec3(-0.50,  0.50, z), color));    //  9
-    vertices.push_back(VertexFormat(glm::vec3(-0.80, -0.10, z), color));    // 10
-    vertices.push_back(VertexFormat(glm::vec3(-0.05, -0.25, z), color));    // 11
+        VertexFormat(glm::vec3(-0.40, -0.05, z), color),        // 18-20 + 17: bottom left
+        VertexFormat(glm::vec3(-0.85, -0.40, z), color),
+        VertexFormat(glm::vec3(-0.50, -0.45, z), color),
 
-                                                                            // 11
-    vertices.push_back(VertexFormat(glm::vec3(-0.50, -0.05, z), color));    // 12
-    vertices.push_back(VertexFormat(glm::vec3(-0.50, -0.40, z), color));    // 13
-
-    vertices.push_back(VertexFormat(glm::vec3(-0.15, -0.25, z), color));    // 14
-    vertices.push_back(VertexFormat(glm::vec3(-0.35, -0.60, z), color));    // 15
-    vertices.push_back(VertexFormat(glm::vec3(-0.50, -0.40, z), color));    // 16
-
-                                                                            // 16
-                                                                            // 15
-    vertices.push_back(VertexFormat(glm::vec3( 0.20, -0.65, z), color));    // 17
-
-    vertices.push_back(VertexFormat(glm::vec3(-0.70, -0.20, z), color));    // 18
-    vertices.push_back(VertexFormat(glm::vec3(-0.80, -0.65, z), color));    // 19
-    vertices.push_back(VertexFormat(glm::vec3(-0.60, -0.55, z), color));    // 20
-
-                                                                            // 20
-                                                                            // 19
-    vertices.push_back(VertexFormat(glm::vec3( 0.00, -1.00, z), color));    // 21
-
-    vertices.push_back(VertexFormat(glm::vec3( 0.70, -0.20, z), color));    // 22
-    vertices.push_back(VertexFormat(glm::vec3( 0.80, -0.65, z), color));    // 23
-    vertices.push_back(VertexFormat(glm::vec3( 0.60, -0.55, z), color));    // 24
-
-                                                                            // 24
-                                                                            // 23
-                                                                            // 21
-
-    vertices.push_back(VertexFormat(glm::vec3( 0.15, -0.55, z), color));    // 25
-    vertices.push_back(VertexFormat(glm::vec3( 0.35, -0.20, z), color));    // 26
-    vertices.push_back(VertexFormat(glm::vec3( 0.20, -0.30, z), color));    // 27
-
-                                                                            // 27
-                                                                            // 26
-    vertices.push_back(VertexFormat(glm::vec3(-0.30, -0.15, z), color));    // 28
+        VertexFormat(glm::vec3( 0.40, -0.05, z), color),      // 21-23 + 17: bottom right
+        VertexFormat(glm::vec3( 0.50, -0.45, z), color),
+        VertexFormat(glm::vec3( 0.85, -0.40, z), color),
+    };
 
     std::vector<unsigned int> indices = {
          0,  1,  2,
-         2,  3,  4,
-         5,  4,  6,
-         4,  7,  8,
+         3,  4,  5,
+         6,  7,  8,
          9, 10, 11,
-        11, 12, 13,
-        14, 15, 16,
-        16, 15, 17,
+         9, 11, 12,
+        13, 14, 15,
+        13, 15, 16,
         18, 19, 20,
-        20, 19, 21,
-        22, 23, 24,
-        24, 23, 21,
-        25, 26, 27,
-        27, 26, 28
+        20, 19, 17,
+        21, 22, 23,
+        23, 22, 17
     };
 
     pyro->InitFromData(vertices, indices);
@@ -231,9 +496,9 @@ Mesh* mesh::CreateCryo(float z) {
         vertices.push_back(VertexFormat(glm::vec3(0.65*cos(t1), 0.65*sin(t1), z), color));
         vertices.push_back(VertexFormat(glm::vec3(0.65*cos(t2), 0.65*sin(t2), z), color));
 
-        vertices.push_back(VertexFormat(glm::vec3(0.40*cos(t3), 0.40*sin(t3), z), color));
-        vertices.push_back(VertexFormat(glm::vec3(0.25*cos(t4), 0.25*sin(t4), z), color));
-        vertices.push_back(VertexFormat(glm::vec3(0.25*cos(t5), 0.25*sin(t5), z), color));
+        vertices.push_back(VertexFormat(glm::vec3(0.55*cos(t3), 0.55*sin(t3), z), color));
+        vertices.push_back(VertexFormat(glm::vec3(0.35*cos(t4), 0.35*sin(t4), z), color));
+        vertices.push_back(VertexFormat(glm::vec3(0.30*cos(t5), 0.30*sin(t5), z), color));
 
         indices.push_back(0);
         indices.push_back(6 * i + 2);
@@ -251,4 +516,84 @@ Mesh* mesh::CreateCryo(float z) {
 
     cryo->InitFromData(vertices, indices);
     return cryo;
+}
+
+Mesh* mesh::CreateOmni(float z) {
+    Mesh* omni = new Mesh("omni");
+    glm::vec3 color = glm::vec3(1);
+
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.00,  1.00, z), color),        // upper
+        VertexFormat(glm::vec3(-0.30,  0.25, z), color),
+        VertexFormat(glm::vec3( 0.30,  0.25, z), color),
+
+        VertexFormat(glm::vec3(-0.85, -0.50, z), color),        // left
+        VertexFormat(glm::vec3(-0.05, -0.35, z), color),
+        VertexFormat(glm::vec3(-0.32,  0.15, z), color),
+
+        VertexFormat(glm::vec3( 0.85, -0.50, z), color),       // right
+        VertexFormat(glm::vec3( 0.32,  0.15, z), color),
+        VertexFormat(glm::vec3( 0.05, -0.35, z), color),
+
+        VertexFormat(glm::vec3( 0.00, -0.35, z), color),       // centre
+        VertexFormat(glm::vec3( 0.30,  0.20, z), color),
+        VertexFormat(glm::vec3(-0.30,  0.20, z), color),
+    };
+
+    std::vector<unsigned int> indices = {
+         0,  1,  2,
+         3,  4,  5,
+         6,  7,  8,
+         9, 10, 11
+    };
+
+    omni->InitFromData(vertices, indices);
+    return omni;
+}
+
+Mesh* mesh::CreateNone(float z) {
+    Mesh* none = new Mesh("none");
+    // glm::vec3 color = glm::vec3(0,0,1);
+
+    // std::vector<VertexFormat> vertices;
+
+    // std::vector<unsigned int> indices;
+
+    // none->InitFromData(vertices, indices);
+    return none;
+}
+
+Mesh* mesh::CreateEnergy(float z) {
+    Mesh* energy = new Mesh("energy");
+    glm::vec3 color  = glm::vec3(0xed/255.0, 0xb8/255.0, 0x49/255.0);
+    glm::vec3 color2 = glm::vec3(0xe6/255.0, 0x9f/255.0, 0x3a/255.0);
+
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.00,  0.00, z), color ),        // 0: centre
+
+        VertexFormat(glm::vec3( 1.00,  0.00, z), color ),        // 1-4: points
+        VertexFormat(glm::vec3( 0.00,  1.00, z), color2),
+        VertexFormat(glm::vec3(-1.00,  0.00, z), color ),
+        VertexFormat(glm::vec3( 0.00, -1.00, z), color ),
+                                                                // 5-8: halfpoints
+
+        VertexFormat(glm::vec3(0.4*cos(RADIANS(  45)), 0.4*sin(RADIANS(  45)), z), color2),
+        VertexFormat(glm::vec3(0.4*cos(RADIANS( 135)), 0.4*sin(RADIANS( 135)), z), color ),
+        VertexFormat(glm::vec3(0.4*cos(RADIANS(-135)), 0.4*sin(RADIANS(-135)), z), color ),
+        VertexFormat(glm::vec3(0.4*cos(RADIANS(- 45)), 0.4*sin(RADIANS(- 45)), z), color ),
+    };
+
+    std::vector<unsigned int> indices = {
+        1, 5, 0,
+        2, 0, 5,
+        2, 6, 0,
+        3, 0, 6,
+        3, 7, 0,
+        4, 0, 7,
+        4, 8, 0,
+        1, 0, 8,
+    };
+
+    energy->InitFromData(vertices, indices);
+    return energy;
 }

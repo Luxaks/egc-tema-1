@@ -7,7 +7,12 @@
 namespace m1 {
     class Scene : public gfxc::SimpleScene {
     public:
-        virtual void RenderTMesh(Mesh *mesh, const glm::mat3 &modelMatrix);
-        virtual void RenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = false);
+        void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix);
+        void GRenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = false);
+        void GRenderElement(value::Element elem, const glm::mat3 &modelMatrix);
+    
+    protected:
+        TRender *txt;
+        Mesh* eMeshes[value::Element::EL_LENGTH];
     };
 }

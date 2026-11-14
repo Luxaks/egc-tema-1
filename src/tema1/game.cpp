@@ -23,8 +23,8 @@ void Game::Init() {
     cards[1]->SetCoords(350, 250); cards[1]->SetZ(-2);
 
     diceroll  = value::Element::NONE;
-    hex       = mesh::CreatePoly(6, 60, 5, value::eColors[diceroll], true);
-    hexborder = mesh::CreatePoly(6, 60, 4, glm::vec3(0), true);
+    hex       = mesh::CreatePoly(6, 60, value::Layer::DICE, value::eColors[diceroll], true);
+    hexborder = mesh::CreatePoly(6, 60, value::Layer::DICE - 0.1, glm::vec3(0), true);
 
     timePassed = 0;
     enableDiceCycle = false;
@@ -33,12 +33,10 @@ void Game::Init() {
     txt = new TRender(window->props.selfDir, 1920, 1080);
 
     circle = mesh::CreatePoly(16, 50, 0, glm::vec3(1,1,0), true);
-    // heart  = mesh::CreateHeart(16, 20, 0, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
-    heart  = mesh::CreateHeart(12, 10, 0, glm::vec3(0,1,0), false);
-}
+    heart  = mesh::CreateHeart(16, 20, 0, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
 
-void Game::RenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color, bool above) {
-    txt->RenderText(fontID, text, x, y, scale, color, above);
+    for (int e = value::Element::OMNI; e < value::Element::EL_LENGTH; e++)
+        eMeshes[e] = mesh::CreateElement(value::asElem(e), value::Layer::ELEMENT);
 }
 
 void Game::FrameStart() {
@@ -53,7 +51,7 @@ void Game::Update(float deltaTimeSeconds) {
     int i = 0;
     for (Card* &c : cards) {
         glm::vec3 pos = c->GetCoords();
-        RenderTMesh(c->GetMesh(),
+        GRenderMesh(c->GetMesh(),
             transform::Translate(pos.x, pos.y)
         //   * transform::Rotate(RADIANS(45))
         );
@@ -64,15 +62,16 @@ void Game::Update(float deltaTimeSeconds) {
         timePassed += deltaTimeSeconds;
         if (timePassed >= 0.1) {
             timePassed = 0;
-            diceroll = static_cast<value::Element>((diceroll+1) % value::Element::NONE);
-            hex = mesh::CreatePoly(6, 60, 5, value::eColors[diceroll], true);
+            diceroll = value::asElem((diceroll+1) % value::Element::NONE);
+            hex = mesh::CreatePoly(6, 60, value::Layer::DICE, value::eColors[diceroll], true);
         }
     }
-    RenderTMesh(hex,
+
+    GRenderMesh(hex,
           transform::Translate(550, 250)
         * transform::Rotate(RADIANS(90))
     );
-    RenderTMesh(hexborder,
+    GRenderMesh(hexborder,
           transform::Translate(550, 250)
         * transform::Scale(1.05, 1.05)
         * transform::Rotate(RADIANS(90))
@@ -83,8 +82,11 @@ void Game::Update(float deltaTimeSeconds) {
     txt->RenderText(Fonts::HACK, "Hello world!", 500, 550, 1.5);
     txt->RenderText(Fonts::WENHEI, "Overload", 500, 600, 1.67, value::eColors[value::Element::ELECTRO], true);
 
-    RenderTMesh(circle, transform::Translate(700, 250));
-    RenderTMesh(heart, transform::Translate(950, 250));
+    GRenderMesh(circle, transform::Translate(700, 250));
+    GRenderMesh(heart, transform::Translate(950, 250));
+
+    for (int e = value::Element::OMNI; e < value::Element::EL_LENGTH; e++)    
+        GRenderElement(value::asElem(e), transform::Translate(200 + e * 100, 450) * transform::Scale(40,40));
 }
 
 void Game::FrameEnd() {}

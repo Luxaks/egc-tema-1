@@ -14,8 +14,6 @@ namespace m1 {
     public:
         void Init() override;
 
-        void RenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = false) override;
-
     private:
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
@@ -32,7 +30,6 @@ namespace m1 {
 
     protected:
         glm::vec2 res;
-        TRender *txt;
 
         float cardx, cardy;
         int mausx, mausy, maudx, maudy;
