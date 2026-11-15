@@ -1,5 +1,6 @@
 #pragma once
 
+#include "tema1/core/scene.h"
 #include "tema1/utils.h"
 
 #include <cstdlib>
@@ -8,6 +9,11 @@
 namespace m1 {
     class Dice {
     public:
+        Dice(Scene *scene);
+
+        void Update(float deltaTime);
+        void Signal();
+
         inline static void Init() {
             srand(time(nullptr));
         }
@@ -15,5 +21,12 @@ namespace m1 {
         inline static value::Element Roll() {
             return value::asElem(rand() % value::Element::NONE);
         }
+    
+    protected:
+        Scene *scene;
+        Mesh *face, *border;
+        glm::vec3 pos, col;
+        float timePassed;
+        bool cycle;
     };
 }

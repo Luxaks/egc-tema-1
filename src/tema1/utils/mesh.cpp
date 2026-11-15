@@ -30,6 +30,39 @@ Mesh* mesh::CreatePoly(int n, float z, glm::vec3 color, bool fill) {
     return poly;
 }
 
+Mesh* mesh::CreateRounded(float z, glm::vec3 color, bool fill) {
+    Mesh* round = new Mesh("rounded");
+
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.9,  0.1, z), color),
+        VertexFormat(glm::vec3( 0.1,  0.9, z), color),
+        VertexFormat(glm::vec3(-0.1,  0.9, z), color),
+        VertexFormat(glm::vec3(-0.9,  0.1, z), color),
+        VertexFormat(glm::vec3(-0.9, -0.1, z), color),
+        VertexFormat(glm::vec3(-0.1, -0.9, z), color),
+        VertexFormat(glm::vec3( 0.1, -0.9, z), color),
+        VertexFormat(glm::vec3( 0.9, -0.1, z), color),
+    };
+
+    std::vector<unsigned int> indices;
+
+    if (!fill) {
+        round->SetDrawMode(GL_LINE_LOOP);
+        for (int i = 0; i < 8; i++)
+            indices.push_back(i);
+    } else indices = {
+        0, 1, 3,
+        1, 2, 3,
+        4, 5, 7,
+        5, 6, 7,
+        0, 3, 4,
+        0, 4, 7,
+    };
+
+    round->InitFromData(vertices, indices);
+    return round;
+}
+
 Mesh* mesh::CreateHeart(float z, glm::vec3 color, bool fill) {
     Mesh* heart = new Mesh("heart");
     std::vector<VertexFormat> vertices;
@@ -252,7 +285,7 @@ Mesh* mesh::CreateElectro(float z) {
     std::vector<unsigned int> indices;
     
     for (int i = 0; i < 3; i++) {
-        glm::mat3 r = transform::Rotate(i * 2 * M_PI / 3);
+        glm::mat3 r = transform::Rotate(Theta(3,i));
 
         vertices.push_back(VertexFormat(r * glm::vec3(0.65,  0.70, z), color));     // 9i+0,1,2: outer
         vertices.push_back(VertexFormat(r * glm::vec3(0.00,  0.95, z), color));
@@ -282,11 +315,146 @@ Mesh* mesh::CreateDendro(float z) {
     Mesh* dendro = new Mesh("dendro");
     glm::vec3 color = glm::vec3(0xb2/255.0, 0xec/255.0, 0x2b/255.0);
 
-    // std::vector<VertexFormat> vertices;
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.00,  0.90, z), color),        // 0-3: leaf top
+        VertexFormat(glm::vec3(-0.15,  0.60, z), color),
+        VertexFormat(glm::vec3( 0.15,  0.60, z), color),
+        VertexFormat(glm::vec3( 0.00,  0.40, z), color),
 
-    // std::vector<unsigned int> indices;
+        VertexFormat(glm::vec3(-0.70,  0.50, z), color),        // 4-7: leaf mid left
+        VertexFormat(glm::vec3(-0.90,  0.55, z), color),
+        VertexFormat(glm::vec3(-0.85,  0.35, z), color),
+        VertexFormat(glm::vec3(-0.65,  0.30, z), color),
 
-    // dendro->InitFromData(vertices, indices);
+        VertexFormat(glm::vec3( 0.70,  0.50, z), color),        // 8-11: leaf mid right
+        VertexFormat(glm::vec3( 0.90,  0.55, z), color),
+        VertexFormat(glm::vec3( 0.85,  0.35, z), color),
+        VertexFormat(glm::vec3( 0.65,  0.30, z), color),
+
+        VertexFormat(glm::vec3(-0.90, -0.10, z), color),        // 12-15: leaf bottom left
+        VertexFormat(glm::vec3(-1.00, -0.15, z), color),
+        VertexFormat(glm::vec3(-0.90, -0.20, z), color),
+        VertexFormat(glm::vec3(-0.80, -0.15, z), color),
+
+        VertexFormat(glm::vec3( 0.90, -0.10, z), color),        // 16-19: leaf bottom right
+        VertexFormat(glm::vec3( 1.00, -0.15, z), color),
+        VertexFormat(glm::vec3( 0.90, -0.20, z), color),
+        VertexFormat(glm::vec3( 0.80, -0.15, z), color),
+
+        VertexFormat(glm::vec3(-0.05,  0.25, z), color),        // 20-38: shell left
+        VertexFormat(glm::vec3(-0.05,  0.35, z), color),
+        VertexFormat(glm::vec3(-0.20,  0.45, z), color),
+        VertexFormat(glm::vec3(-0.30,  0.40, z), color),
+        VertexFormat(glm::vec3(-0.50,  0.45, z), color),
+        VertexFormat(glm::vec3(-0.40,  0.40, z), color),
+        VertexFormat(glm::vec3(-0.60,  0.25, z), color),
+        VertexFormat(glm::vec3(-0.75,  0.20, z), color),
+        VertexFormat(glm::vec3(-0.65,  0.10, z), color),
+        VertexFormat(glm::vec3(-0.80,  0.00, z), color),
+        VertexFormat(glm::vec3(-0.65, -0.15, z), color),
+        VertexFormat(glm::vec3(-0.55, -0.30, z), color),
+        VertexFormat(glm::vec3(-0.70, -0.35, z), color),
+        VertexFormat(glm::vec3(-0.35, -0.45, z), color),
+        VertexFormat(glm::vec3(-0.50, -0.55, z), color),
+        VertexFormat(glm::vec3(-0.10, -0.55, z), color),
+        VertexFormat(glm::vec3(-0.10, -0.75, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.70, z), color),
+        VertexFormat(glm::vec3( 0.00, -1.00, z), color),
+
+        VertexFormat(glm::vec3( 0.05,  0.25, z), color),        // 39-56: shell right
+        VertexFormat(glm::vec3( 0.05,  0.35, z), color),
+        VertexFormat(glm::vec3( 0.20,  0.45, z), color),
+        VertexFormat(glm::vec3( 0.30,  0.40, z), color),
+        VertexFormat(glm::vec3( 0.50,  0.45, z), color),
+        VertexFormat(glm::vec3( 0.40,  0.40, z), color),
+        VertexFormat(glm::vec3( 0.60,  0.25, z), color),
+        VertexFormat(glm::vec3( 0.75,  0.20, z), color),
+        VertexFormat(glm::vec3( 0.65,  0.10, z), color),
+        VertexFormat(glm::vec3( 0.80,  0.00, z), color),
+        VertexFormat(glm::vec3( 0.65, -0.15, z), color),
+        VertexFormat(glm::vec3( 0.55, -0.30, z), color),
+        VertexFormat(glm::vec3( 0.70, -0.35, z), color),
+        VertexFormat(glm::vec3( 0.35, -0.45, z), color),
+        VertexFormat(glm::vec3( 0.50, -0.55, z), color),
+        VertexFormat(glm::vec3( 0.10, -0.55, z), color),
+        VertexFormat(glm::vec3( 0.10, -0.75, z), color),
+        VertexFormat(glm::vec3( 0.00, -0.70, z), color),
+
+        VertexFormat(glm::vec3(-0.15,  0.15, z), color),        // 57-63: core left
+        VertexFormat(glm::vec3(-0.30,  0.25, z), color),
+        VertexFormat(glm::vec3(-0.50,  0.15, z), color),
+        VertexFormat(glm::vec3(-0.25,  0.15, z), color),
+        VertexFormat(glm::vec3(-0.50, -0.10, z), color),  
+        VertexFormat(glm::vec3(-0.35,  0.05, z), color),
+        VertexFormat(glm::vec3(-0.20, -0.30, z), color),
+
+        VertexFormat(glm::vec3( 0.15,  0.15, z), color),        // 54-70: core right
+        VertexFormat(glm::vec3( 0.30,  0.25, z), color),
+        VertexFormat(glm::vec3( 0.50,  0.15, z), color),
+        VertexFormat(glm::vec3( 0.25,  0.15, z), color),
+        VertexFormat(glm::vec3( 0.50, -0.10, z), color),  
+        VertexFormat(glm::vec3( 0.35,  0.05, z), color),
+        VertexFormat(glm::vec3( 0.20, -0.30, z), color),
+    };
+
+    std::vector<unsigned int> indices= {
+         0,  1,  2,     // leaf top
+         2,  1,  3,
+         4,  5,  6,     // leaf mid left
+         4,  6,  7,
+         8, 10,  9,     // leaf mid right
+         8, 11, 10,
+        12, 13, 14,     // leaf bottom left
+        12, 14, 15,
+        16, 18, 17,     // leaf bottom right
+        16, 19, 18,
+        20, 21, 22,     // shell left
+        20, 22, 23,
+        22, 24, 23,
+        23, 24, 25,
+        25, 24,  7,
+        25,  7, 26,
+        26,  7, 27,
+        26, 27, 28,
+        28, 27, 29,
+        28, 29, 30,
+        30, 29, 15,
+        30, 15, 31,
+        31, 15, 32,
+        31, 32, 33,
+        33, 32, 34,
+        33, 34, 35,
+        35, 34, 36,
+        35, 36, 37,
+        37, 36, 38,
+        39, 41, 40,     // shell right
+        39, 42, 41,
+        41, 42, 43,
+        42, 44, 43,
+        43, 44, 11,
+        44, 45, 11,
+        45, 46, 11,
+        45, 47, 46,
+        46, 47, 48,
+        47, 49, 48,
+        48, 49, 19,
+        49, 50, 19,
+        50, 51, 19,
+        50, 52, 51,
+        51, 52, 53,
+        52, 54, 53,
+        53, 54, 55,
+        54, 56, 55,
+        55, 56, 38,
+        57, 58, 59,     // core left
+        60, 59, 61,
+        62, 61, 63,
+        64, 66, 65,     // core right
+        67, 68, 66,
+        68, 69, 70,
+    };
+
+    dendro->InitFromData(vertices, indices);
     return dendro;
 }
 
@@ -548,13 +716,51 @@ Mesh* mesh::CreateOmni(float z) {
 
 Mesh* mesh::CreateNone(float z) {
     Mesh* none = new Mesh("none");
-    glm::vec3 color = glm::vec3(0);
+    glm::vec3 color = glm::vec3(0x26/255.0, 0x26/255.0, 0x96/255.0);
 
-    // std::vector<VertexFormat> vertices;
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices;
 
-    // std::vector<unsigned int> indices;
+    for (int k = 0; k < 3; k++) {
+        glm::mat3 r = transform::Rotate(Theta(3,k));
 
-    // none->InitFromData(vertices, indices);
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.00, -1.00, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.00, -0.75, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(-0.10, -0.60, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(-0.30, -0.55, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(-0.15, -0.25, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(-0.30, -0.20, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.00,  0.05, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3(-0.15,  0.15, z), color));
+
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.20, -0.60, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.30, -0.30, z), color));
+        vertices.push_back(VertexFormat(r * glm::vec3( 0.00, -0.40, z), color));
+
+        indices.push_back(11 * k + 0);
+        indices.push_back(11 * k + 1);
+        indices.push_back(11 * k + 2);
+        indices.push_back(11 * k + 0);
+        indices.push_back(11 * k + 2);
+        indices.push_back(11 * k + 3);
+        indices.push_back(11 * k + 2);
+        indices.push_back(11 * k + 4);
+        indices.push_back(11 * k + 3);
+        indices.push_back(11 * k + 4);
+        indices.push_back(11 * k + 5);
+        indices.push_back(11 * k + 3);
+        indices.push_back(11 * k + 4);
+        indices.push_back(11 * k + 6);
+        indices.push_back(11 * k + 5);
+        indices.push_back(11 * k + 6);
+        indices.push_back(11 * k + 7);
+        indices.push_back(11 * k + 5);
+        indices.push_back(11 * k + 8);
+        indices.push_back(11 * k + 9);
+        indices.push_back(11 * k + 10);
+    }
+
+    none->InitFromData(vertices, indices);
     return none;
 }
 

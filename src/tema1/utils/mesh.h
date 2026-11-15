@@ -17,6 +17,7 @@ namespace mesh {
     }
 
     Mesh* CreatePoly(int n, float z, glm::vec3 color, bool fill);
+    Mesh* CreateRounded(float z, glm::vec3 color, bool fill);
     Mesh* CreateHeart(float z, glm::vec3 color, bool fill);
     Mesh* CreateElement(value::Element elem, float z);
 

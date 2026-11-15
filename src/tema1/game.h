@@ -1,7 +1,10 @@
 #pragma once
 
 #include "tema1/utils.h"
+
 #include "tema1/core/scene.h"
+#include "tema1/core/player.h"
+
 #include "tema1/sprites/dice.h"
 #include "tema1/sprites/card/card.h"
 #include "tema1/sprites/card/hero.h"
@@ -31,15 +34,12 @@ namespace m1 {
     protected:
         glm::vec2 res;
 
-        float timePassed;
-        bool enableDiceCycle;
-        
+        Player *p1, *p2;
         Card *selected; Hero *active;   // move to player?
         std::vector<Card*> cards;
-        Mesh *hex, *hexborder;
 
-        value::Element diceroll;
-
+        Dice *dice;
+        
         Mesh *circle, *heart;
     };
 }

@@ -8,19 +8,16 @@ void Game::Init() {
     // then initialise player and cards here
 
     selected = nullptr;
+    p1 = new Player(this);
+    p2 = new Player(this);
+
+    dice = new Dice(this);
 
     cards.push_back(new Card("test 1", value::CardState::EQUIP,   this));
     cards.push_back(new Card("test 2", value::CardState::SUPPORT, this));
 
     cards[0]->SetCoords(150, 250);
     cards[1]->SetCoords(350, 250);
-
-    diceroll  = value::Element::NONE;
-    hex       = mesh::CreatePoly(6, value::Layer::CARD - 0.5, value::eColors[diceroll], true);
-    hexborder = mesh::CreatePoly(6, value::Layer::CARD - 0.51, glm::vec3(0), true);
-
-    timePassed = 0;
-    enableDiceCycle = false;
 
     circle = mesh::CreatePoly(16, 0, glm::vec3(1,1,0), true);
     heart  = mesh::CreateHeart(0, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
@@ -35,26 +32,8 @@ void Game::FrameStart() {
 }
 
 void Game::Update(float deltaTimeSeconds) {
-    if (enableDiceCycle) {
-        timePassed += deltaTimeSeconds;
-        if (timePassed >= 0.1) {
-            timePassed = 0;
-            diceroll = value::asElem((diceroll+1) % value::Element::NONE);
-            hex = mesh::CreatePoly(6, value::Layer::CARD - 0.5, value::eColors[diceroll], true);
-        }
-    }
-
-    GRenderMesh(hex,
-          transform::Translate(550, 250)
-        * transform::Rotate(RADIANS(90))
-        * transform::Scale(50, 50)
-    );
-    GRenderMesh(hexborder,
-          transform::Translate(550, 250)
-        * transform::Scale(1.05, 1.05)
-        * transform::Rotate(RADIANS(90))
-        * transform::Scale(50, 50)
-    );
+    p1->Update(deltaTimeSeconds);
+    dice->Update(deltaTimeSeconds);
     
     // coords are real = (0,0) is top left
     // scale is exponential-ish (1 is very small, but 2 is already quite big)
@@ -86,7 +65,7 @@ void Game::OnKeyPress(int key, int mods) {
     // if (key == GLFW_KEY_O) cardSelected = true;
 
     if (key == GLFW_KEY_ENTER)
-        enableDiceCycle = !enableDiceCycle;
+        dice->Signal();
 }
 
 void Game::OnKeyRelease(int key, int mods) {

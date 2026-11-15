@@ -12,7 +12,7 @@ Card::Card(const string &name, value::CardState next, Scene *scene) {
     
     pos = glm::vec3(0, 0, value::Layer::CARD);
     rx = ry = 50; opq = 0;
-    mesh = mesh::CreatePoly(4, pos.z, glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0), true);
+    mesh = mesh::CreatePoly(4, pos.z, glm::vec3(1,0,0), true);
     overlay = mesh::CreatePoly(4, pos.z + 0.1, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
 }
 

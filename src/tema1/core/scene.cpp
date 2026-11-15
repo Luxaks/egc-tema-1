@@ -10,12 +10,15 @@ void Scene::Init() {
     alphaShader->CreateAndLink();
 
     glm::ivec2 resolution = window->GetResolution();
+
     auto camera = GetSceneCamera();
     camera->SetOrthographic(0, (float)resolution.x, 0, (float)resolution.y, 0.01f, 400);
     camera->SetPosition(glm::vec3(0, 0, 50));
     camera->SetRotation(glm::vec3(0, 0, 0));
     camera->Update();
     GetCameraInput()->SetActive(false);
+
+    glLineWidth(3);
 
     // width and height actually refer to screen resolution, so they are hardcoded to a regular value
     txt = new TRender(window->props.selfDir, 1920, 1080);
