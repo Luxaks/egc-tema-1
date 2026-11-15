@@ -50,3 +50,10 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 - Started implementing a bunch of meshes (i am in physical pain)
 - Started improving the general game structure (Scene -> Game -> Players -> Cards)
     - "abstract" class `Scene` is used to pass `Game` to other objects without creating cyclical dependencies
+
+## Day 5
+
+- Mostly finished base meshes, started card-specific meshes
+- Better card functionality
+- Implemented custom shaders to allow for alpha
+    - annoyingly I cannot get rid of some assets such as `plane50.obj` or any of the framework shaders since they are hardcoded into the base class (`SimpleScene`), but they are technically completely unused

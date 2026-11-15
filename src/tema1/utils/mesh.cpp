@@ -1,11 +1,6 @@
 #include "tema1/utils/mesh.h"
 
-Mesh* mesh::CreatePoly(
-    int n, float r,
-    float z,
-    glm::vec3 color,
-    bool fill
-) {
+Mesh* mesh::CreatePoly(int n, float z, glm::vec3 color, bool fill) {
     Mesh* poly = new Mesh("poly");
     std::vector<VertexFormat> vertices;
     std::vector<unsigned int> indices;
@@ -13,8 +8,8 @@ Mesh* mesh::CreatePoly(
     for (int i = 0; i < n; i++)
         vertices.push_back(VertexFormat(
         glm::vec3(
-            r * cos(Theta(n,i)),
-            r * sin(Theta(n,i)),
+            cos(Theta(n,i)),
+            sin(Theta(n,i)),
             z
         ),
         color
@@ -35,16 +30,16 @@ Mesh* mesh::CreatePoly(
     return poly;
 }
 
-Mesh* mesh::CreateHeart(int n, float r, float z, glm::vec3 color, bool fill) {
+Mesh* mesh::CreateHeart(float z, glm::vec3 color, bool fill) {
     Mesh* heart = new Mesh("heart");
     std::vector<VertexFormat> vertices;
     std::vector<unsigned int> indices;
 
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < 16; i++)
         vertices.push_back(VertexFormat(
         glm::vec3(
-            r * 4 * pow(sin(Theta(n,i)), 3),
-            r * (3*cos(Theta(n,i)) - cos(2*Theta(n,i)) - 0.5*cos(3*Theta(n,i)) - 0.2*cos(4*Theta(n,i))),
+            4 * pow(sin(Theta(16,i)), 3),
+            (3*cos(Theta(16,i)) - cos(2*Theta(16,i)) - 0.5*cos(3*Theta(16,i)) - 0.2*cos(4*Theta(16,i))),
             z
         ),
         color
@@ -52,10 +47,10 @@ Mesh* mesh::CreateHeart(int n, float r, float z, glm::vec3 color, bool fill) {
 
     if (!fill) {
         heart->SetDrawMode(GL_LINE_LOOP);
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < 16; i++)
             indices.push_back(i);
     } else
-        for (int i = 1; i <= n-2; i++) {
+        for (int i = 1; i <= 14; i++) {
             indices.push_back(0);
             indices.push_back(i);
             indices.push_back(i+1);
@@ -285,7 +280,7 @@ Mesh* mesh::CreateElectro(float z) {
 
 Mesh* mesh::CreateDendro(float z) {
     Mesh* dendro = new Mesh("dendro");
-    glm::vec3 color = glm::vec3();
+    glm::vec3 color = glm::vec3(0xb2/255.0, 0xec/255.0, 0x2b/255.0);
 
     // std::vector<VertexFormat> vertices;
 
@@ -553,7 +548,7 @@ Mesh* mesh::CreateOmni(float z) {
 
 Mesh* mesh::CreateNone(float z) {
     Mesh* none = new Mesh("none");
-    // glm::vec3 color = glm::vec3(0,0,1);
+    glm::vec3 color = glm::vec3(0);
 
     // std::vector<VertexFormat> vertices;
 

@@ -5,7 +5,7 @@
 namespace m1 {
     class Hero : public Card {
     public:
-        using Card::Card;
+        Hero(const std::string &name, Scene *scene);
 
         int GetHP();
 

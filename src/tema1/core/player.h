@@ -7,15 +7,14 @@
 #include <vector>
 
 namespace m1 {
-    // hold attribs of card before creating actual object and mesh
-    struct CardFormat {
-        std::string name;
-        value::CardState type;
-    };
-
     class Player {
     public:
         void NextHero();
+
+        void  Update(float deltaTime);
+        Card* OnMouseBtnPress(float mouseX, float mouseY);
+        void  OnMouseBtnMove(float deltaX, float deltaY);
+        void  OnMouseBtnRelease();
 
     protected:
         int heroSelected;

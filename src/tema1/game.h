@@ -31,13 +31,10 @@ namespace m1 {
     protected:
         glm::vec2 res;
 
-        float cardx, cardy;
-        int mausx, mausy, maudx, maudy;
-        Card *selected; Hero *active;
-
         float timePassed;
         bool enableDiceCycle;
-
+        
+        Card *selected; Hero *active;   // move to player?
         std::vector<Card*> cards;
         Mesh *hex, *hexborder;
 

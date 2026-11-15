@@ -60,4 +60,14 @@ namespace value {
 
         LY_LENGTH
     };
+
+    enum GameState {
+        TITLE,          // title screen
+        ROLL,           // roll dice and start round
+        TURN,           // play cards during your turn
+        SWITCH,         // resolve turn and switch player
+        END,            // end round
+
+        GS_LENGTH
+    };
 }

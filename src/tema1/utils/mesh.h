@@ -16,8 +16,8 @@ namespace mesh {
         return 2 * i * M_PI / n;
     }
 
-    Mesh* CreatePoly(int n, float r, float z, glm::vec3 color, bool fill);
-    Mesh* CreateHeart(int n, float r, float z, glm::vec3 color, bool fill);
+    Mesh* CreatePoly(int n, float z, glm::vec3 color, bool fill);
+    Mesh* CreateHeart(float z, glm::vec3 color, bool fill);
     Mesh* CreateElement(value::Element elem, float z);
 
     Mesh* CreateAnemo(float z);
