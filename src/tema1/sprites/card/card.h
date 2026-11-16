@@ -2,20 +2,31 @@
 
 #include "tema1/utils.h"
 #include "tema1/core/scene.h"
+#include "tema1/sprites/dice.h"
 
 #include <iostream>
 
 namespace m1 {
     class Card {
     public:
-        Card();
-        Card(const std::string &name, value::CardState next, Scene *scene);
+        struct Cost { value::Element elem; int amnt; };
+        // hold attribs of card before creating actual object and mesh
+        struct Format {
+            Format(std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE):
+            name(name), type(type), elem(elem), costOrHP(costOrHP) {}
 
-        // getters might be unnecessary
-        Mesh*            GetMesh();
+            std::string name;
+            value::CardState type;
+            value::Element elem;
+            int costOrHP;
+        };
+
+        Card();
+        Card(const std::string &name, value::CardState next, value::Element ecost, int icost, Scene *scene);
+
         std::string      GetName();
+        Cost             GetCost();
         value::CardState GetState();
-        glm::vec3        GetCoords();
 
         void SetCoords(float x, float y);
         void NextState();
@@ -32,9 +43,11 @@ namespace m1 {
         
         glm::vec3 pos;
         float rx, ry, opq;
-        Mesh *mesh, *overlay;
+        Mesh *base, *mesh, *overlay;
+        Dice *hcost;
         
         std::string name;
         value::CardState state, next;
+        Cost cost;
     };
 }

@@ -63,10 +63,13 @@ namespace value {
 
     enum GameState {
         TITLE,          // title screen
+        CONFIG,         // configure deck
         ROLL,           // roll dice and start round
         TURN,           // play cards during your turn
+        RESOLVE,        // resolve card effect (for animation)
         SWITCH,         // resolve turn and switch player
-        END,            // end round
+        ENDROUND,       // end round
+        ENDGAME,        // end the match
 
         GS_LENGTH
     };

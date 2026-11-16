@@ -18,6 +18,8 @@ namespace m1 {
         void Init() override;
 
     private:
+        void InitPlayers();
+
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
         void FrameEnd() override;
@@ -31,7 +33,10 @@ namespace m1 {
         void OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) override;
 
     protected:
-        Player *p1, *p2;        
-        Mesh *circle, *heart;
+        value::GameState state;
+
+        Mesh *squareButton, *squareBorder, *circleButton, *circleBorder;
+
+        Player *p1, *p2;
     };
 }

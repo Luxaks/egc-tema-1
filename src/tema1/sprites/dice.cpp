@@ -3,10 +3,11 @@
 using namespace std;
 using namespace m1;
 
-Dice::Dice(Scene *scene) {
+Dice::Dice(value::Element elem, Scene *scene) {
+    this->elem  = elem;
     this->scene = scene;
 
-    face    = mesh::CreatePoly(6, value::Layer::DICE, value::eColors[value::Element::NONE], true);
+    face    = mesh::CreatePoly(6, value::Layer::DICE, value::eColors[elem], true);
     borderN = mesh::CreatePoly(6, value::Layer::DICE + 0.1, glm::vec3(0), false);
     borderS = mesh::CreatePoly(6, value::Layer::DICE + 0.1, glm::vec3(0xf7/255.0, 0xb6/255.0, 0x79/255.0), false);
 
@@ -17,6 +18,8 @@ Dice::Dice(Scene *scene) {
     cycle      = false;
     selected   = false;
 }
+
+bool Dice::IsSelected() { return selected; }
 
 void Dice::SetCoords(float x, float y) {
     pos.x = x;
@@ -29,18 +32,18 @@ void Dice::SetSize(float r) {
 
 void Dice::Update(float deltaTime) {
     if (cycle) {
+        selected = false;
         timePassed += deltaTime;
         if (timePassed >= 0.1) {
             timePassed = 0;
             
             // from testing it appears that rerolls arent too necessary
-            glm::vec3 ncol = col;
-            while (ncol == col)
-                ncol = value::eColors[Roll()];
-            col = ncol;
+            value::Element ne = elem;
+            while (ne == elem) ne = Roll();
+            elem = ne;
 
             for (VertexFormat &v : face->vertices)
-                v.color = col;
+                v.color = value::eColors[elem];
             face->InitFromData(face->vertices, face->indices);
         }
     }
@@ -60,4 +63,27 @@ void Dice::Update(float deltaTime) {
 void Dice::Signal() {
     cycle = !cycle;
     if (!cycle) timePassed = 0;
+}
+
+Dice::Ret Dice::OnMousePress(float mouseX, float mouseY, float override) {
+    if (override) {
+        selected = !selected;
+        return { elem, selected };
+    }
+
+    // get square hitbox for simplicity (error is small either way)
+    float px0 = (pos.x - rd) / meshResX;
+    float py0 = (pos.y - rd) / meshResY;
+    float px1 = (pos.x + rd) / meshResX;
+    float py1 = (pos.y + rd) / meshResY;
+
+    // return element + selection status if die has been touched
+    if (px0 <= mouseX && mouseX <= px1
+     && py0 <= mouseY && mouseY <= py1) {
+        selected = !selected;
+        return { elem, selected };
+    }
+    
+    // NONE = the die has not been touched
+    return { value::Element::NONE, false };
 }

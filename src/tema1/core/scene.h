@@ -5,14 +5,15 @@
 #include "components/simple_scene.h"
 
 namespace m1 {
-    // hold attribs of card before creating actual object and mesh
-    struct CardFormat {
-        std::string name;
-        value::CardState type;
-    };
+    const int baseResX = 1920;
+    const int baseResY = 1080;
+    const int meshResX = 1280;
+    const int meshResY =  720;
 
     class Scene : public gfxc::SimpleScene {
     public:
+        bool AIOpponent;
+
         void Init() override;
 
         void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth = 0.0, float alpha = 1.0);

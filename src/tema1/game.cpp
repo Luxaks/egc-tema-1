@@ -7,11 +7,24 @@ void Game::Init() {
     // call upstream initialiser for basic setup (text etc)
     Scene::Init();
 
-    // then initialise players and cards here
+    // initialise game specifics here
+    squareButton = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(1), true);
+    squareBorder = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0), false);
+    circleButton = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(1), true);
+    circleBorder = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(0), false);
+
+    // state = value::GameState::TITLE;
+    state = value::GameState::TURN;
+
+    // players are initialised post launch!
+    AIOpponent = true;
+    InitPlayers();
+}
+
+// also add decks
+void Game::InitPlayers() {
     p1 = new Player(1, this);
     p2 = new Player(2, this);
-
-    circle = mesh::CreatePoly(16, 0, glm::vec3(1,1,0), true);
 }
 
 void Game::FrameStart() {
@@ -23,9 +36,25 @@ void Game::FrameStart() {
 }
 
 void Game::Update(float deltaTimeSeconds) {
-    p1->Update(deltaTimeSeconds);
-    p2->Update(deltaTimeSeconds);
-    
+    switch (state) {
+    case value::GameState::TITLE:
+        // GRenderMesh(squareButton,
+
+        // );
+        // GRenderMesh(squareBorder,
+        // );
+        GRenderText(Fonts::WENHEI, "Play!",
+            500, 600, 5,
+            glm::vec3(0x85/255.0, 0x97/255.0, 0xa4/255.0),
+            true);
+        break;
+    default:
+        p1->Update(deltaTimeSeconds);
+        p2->Update(deltaTimeSeconds);
+        break;
+    }
+
+
     // coords are real = (0,0) is top left
     // scale is exponential-ish (1 is very small, but 2 is already quite big)
     // txt->RenderText(Fonts::HACK, "Hello world!", 500, 550, 1.5);
@@ -46,13 +75,16 @@ void Game::OnKeyPress(int key, int mods) {
         //     cardx, cardy,
         //     mausx, mausy, maudx, maudy
         // );
-        
+
         // if (key == GLFW_KEY_O) cardSelected = true;
-        
+
     if (key == GLFW_KEY_ENTER) {
         p1->NextTurn();
         p2->NextTurn();
     }
+
+    if (key == GLFW_KEY_M)
+        p1->Signal();
 }
 
 void Game::OnInputUpdate(float deltaTime, int mods) {}
@@ -64,18 +96,32 @@ void Game::OnKeyRelease(int key, int mods) {
 void Game::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     if (!IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT)) return;
 
-    p1->OnMousePress(mouseX, mouseY);
-    p2->OnMousePress(mouseX, mouseY);
+    if (state == value::GameState::TITLE) {
+
+        return;
+    }
+
+    p1->OnMousePress(mouseX / res.x, (res.y - mouseY) / res.y);
+    p2->OnMousePress(mouseX / res.x, (res.y - mouseY) / res.y);
 }
 
 void Game::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
-    p1->OnMouseMove(mouseX, mouseY, deltaX, deltaY);
-    p2->OnMouseMove(mouseX, mouseY, deltaX, deltaY);
+    if (state == value::GameState::TITLE) return;
+
+    p1->OnMouseMove(
+        mouseX / res.x, (res.y - mouseY) / res.y,
+        deltaX / res.x, - deltaY / res.y
+    );
+    p2->OnMouseMove(
+        mouseX / res.x, (res.y - mouseY) / res.y,
+        deltaX / res.x, - deltaY / res.y
+    );
 }
 
 void Game::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {
     if (!IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT)) return;
+    if (state == value::GameState::TITLE)            return;
 
-    p1->OnMouseRelease();
-    p2->OnMouseRelease();
+    p1->OnMouseRelease(mouseX / res.x, (res.y - mouseY) / res.y);
+    p2->OnMouseRelease(mouseX / res.x, (res.y - mouseY) / res.y);
 }

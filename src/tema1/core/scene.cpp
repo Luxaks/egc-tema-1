@@ -20,8 +20,8 @@ void Scene::Init() {
 
     glLineWidth(3);
 
-    // width and height actually refer to screen resolution, so they are hardcoded to a regular value
-    txt = new TRender(window->props.selfDir, 1920, 1080);
+    // width and height actually refer to screen resolution, assume maximum of 1920x1080
+    txt = new TRender(window->props.selfDir, baseResX, baseResY);
 
     for (int e = value::Element::OMNI; e < value::Element::EL_LENGTH; e++)
         eMeshes[e] = mesh::CreateElement(value::asElem(e), value::Layer::ELEMENT);
