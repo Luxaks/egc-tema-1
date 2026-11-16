@@ -9,8 +9,11 @@ namespace m1 {
 
         int GetHP();
 
+        void Update(float deltaTime) override;
+
     protected:
         int hp, maxHp;
         value::Element elem, applied;
+        Mesh* heart;
     };
 }

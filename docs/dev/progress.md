@@ -57,3 +57,4 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 - Better card functionality
 - Implemented custom shaders to allow for alpha
     - annoyingly I cannot get rid of some assets such as `plane50.obj` or any of the framework shaders since they are hardcoded into the base class (`SimpleScene`), but they are technically completely unused
+- Mostly everything other than actual gameplay finshished

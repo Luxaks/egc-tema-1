@@ -15,11 +15,14 @@ namespace m1 {
     public:
         void Init() override;
 
-        void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float alpha = 1.0);
+        void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth = 0.0, float alpha = 1.0);
         void GRenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = true);
         void GRenderElement(value::Element elem, const glm::mat3 &modelMatrix);
+
+        glm::vec2 GetResolution();
     
     protected:
+        glm::vec2 res;
         Shader* alphaShader;
         TRender *txt;
         Mesh* eMeshes[value::Element::EL_LENGTH];

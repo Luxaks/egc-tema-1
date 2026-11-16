@@ -11,6 +11,9 @@ namespace m1 {
     public:
         Dice(Scene *scene);
 
+        void SetCoords(float x, float y);
+        void SetSize(float r);
+
         void Update(float deltaTime);
         void Signal();
 
@@ -24,9 +27,12 @@ namespace m1 {
     
     protected:
         Scene *scene;
-        Mesh *face, *border;
+
         glm::vec3 pos, col;
+        float rd;
+        Mesh *face, *borderN, *borderS;
+
+        bool cycle, selected;
         float timePassed;
-        bool cycle;
     };
 }

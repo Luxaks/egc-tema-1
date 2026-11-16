@@ -3,6 +3,8 @@
 using namespace std;
 using namespace m1;
 
+Card::Card() {}   // DO NOT USE
+
 Card::Card(const string &name, value::CardState next, Scene *scene) {
     this->name  = name;
     this->next  = next;
@@ -12,6 +14,7 @@ Card::Card(const string &name, value::CardState next, Scene *scene) {
     
     pos = glm::vec3(0, 0, value::Layer::CARD);
     rx = ry = 50; opq = 0;
+
     mesh = mesh::CreatePoly(4, pos.z, glm::vec3(1,0,0), true);
     overlay = mesh::CreatePoly(4, pos.z + 0.1, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
 }
@@ -22,7 +25,8 @@ value::CardState Card::GetState() { return state; }
 glm::vec3 Card::GetCoords() { return pos; }
 
 void Card::SetCoords(float x, float y) {
-    pos = glm::vec3(x, y, pos.z);
+    pos.x = x;
+    pos.y = y;
 }
 
 // for regular cards, this doesn't matter since they are gone after play
@@ -37,15 +41,14 @@ void Card::Update(float deltaTime) {
       * transform::Rotate(RADIANS(45))
       * transform::Scale(rx, ry)
     );
-
     scene->GRenderMesh(overlay,
         transform::Translate(pos.x, pos.y)
       * transform::Rotate(RADIANS(45))
-      * transform::Scale(rx + 20, ry + 20),
-    opq);
+      * transform::Scale(rx + 5, ry + 5)
+    , 0.0, opq);
 }
 
-Card* Card::OnMouseBtnPress(float mouseX, float mouseY) {
+Card* Card::OnMousePress(float mouseX, float mouseY) {
     Card *ret = nullptr;
     float px0 = (pos.x - rx) / 1280;
     float py0 = (pos.y - ry) / 720;
@@ -59,7 +62,6 @@ Card* Card::OnMouseBtnPress(float mouseX, float mouseY) {
 
     if (px0 <= mouseX && mouseX <= px1
      && py0 <= mouseY && mouseY <= py1) {
-        printf("i have been touched\n");
         ret = this;
         opq = 0.5;
     }
@@ -67,11 +69,11 @@ Card* Card::OnMouseBtnPress(float mouseX, float mouseY) {
     return ret;
 }
 
-void Card::OnMouseBtnMove(float deltaX, float deltaY) {
+void Card::OnMouseMove(float deltaX, float deltaY) {
     pos.x += deltaX * 1280;
     pos.y += deltaY * 720;
 }
 
-void Card::OnMouseBtnRelease() {
+void Card::OnMouseRelease() {
     opq = 0;
 }

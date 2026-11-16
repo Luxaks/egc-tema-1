@@ -4,15 +4,27 @@ using namespace std;
 using namespace m1;
 
 Dice::Dice(Scene *scene) {
-    face   = mesh::CreatePoly(6, value::Layer::DICE, value::eColors[value::Element::NONE], true);
-    border = mesh::CreatePoly(6, value::Layer::DICE, glm::vec3(0), false);
-
     this->scene = scene;
 
+    face    = mesh::CreatePoly(6, value::Layer::DICE, value::eColors[value::Element::NONE], true);
+    borderN = mesh::CreatePoly(6, value::Layer::DICE + 0.1, glm::vec3(0), false);
+    borderS = mesh::CreatePoly(6, value::Layer::DICE + 0.1, glm::vec3(0xf7/255.0, 0xb6/255.0, 0x79/255.0), false);
+
     pos = glm::vec3(0);
+    rd  = 20;
 
     timePassed = 0;
     cycle      = false;
+    selected   = false;
+}
+
+void Dice::SetCoords(float x, float y) {
+    pos.x = x;
+    pos.y = y;
+}
+
+void Dice::SetSize(float r) {
+    rd    = r;
 }
 
 void Dice::Update(float deltaTime) {
@@ -33,15 +45,15 @@ void Dice::Update(float deltaTime) {
         }
     }
 
-    scene->GRenderMesh(border,
-        transform::Translate(550, 250)
+    scene->GRenderMesh(selected ? borderS : borderN,
+        transform::Translate(pos.x, pos.y)
       * transform::Rotate(RADIANS(90))
-      * transform::Scale(50, 50)
+      * transform::Scale(rd, rd)
     );
     scene->GRenderMesh(face,
-        transform::Translate(550, 250)
+        transform::Translate(pos.x, pos.y)
       * transform::Rotate(RADIANS(90))
-      * transform::Scale(50, 50)
+      * transform::Scale(rd, rd)
     );
 }
 

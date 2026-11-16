@@ -8,6 +8,7 @@
 namespace m1 {
     class Card {
     public:
+        Card();
         Card(const std::string &name, value::CardState next, Scene *scene);
 
         // getters might be unnecessary
@@ -19,19 +20,21 @@ namespace m1 {
         void SetCoords(float x, float y);
         void NextState();
 
-        void  Update(float deltaTime);
-        Card* OnMouseBtnPress(float mouseX, float mouseY);
-        void  OnMouseBtnMove(float deltaX, float deltaY);
-        void  OnMouseBtnRelease();
+        virtual void  Update(float deltaTime);
+        virtual Card* OnMousePress(float mouseX, float mouseY);
+        virtual void  OnMouseMove(float deltaX, float deltaY);
+        virtual void  OnMouseRelease();
 
     private:
 
     protected:
         Scene *scene;
-        std::string name;
-        Mesh *mesh, *overlay;
+        
         glm::vec3 pos;
         float rx, ry, opq;
+        Mesh *mesh, *overlay;
+        
+        std::string name;
         value::CardState state, next;
     };
 }

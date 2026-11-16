@@ -27,7 +27,7 @@ void Scene::Init() {
         eMeshes[e] = mesh::CreateElement(value::asElem(e), value::Layer::ELEMENT);
 }
 
-void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float alpha) {
+void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth, float alpha) {
     if (!mesh) return;
 
     GLboolean isMask;
@@ -49,7 +49,7 @@ void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float alpha) {
         mm[0][0], mm[0][1], mm[0][2], 0.f,
         mm[1][0], mm[1][1], mm[1][2], 0.f,
         0.f,      0.f,      mm[2][2], 0.f,
-        mm[2][0], mm[2][1], 0.f,      1.f
+        mm[2][0], mm[2][1], depth,    1.f
     );
 
     // printf("\n%s\n%.2f %.2f %.2f %.2f\n%.2f %.2f %.2f %.2f\n%.2f %.2f %.2f %.2f\n%.2f %.2f %.2f %.2f\n",
@@ -75,3 +75,5 @@ void Scene::GRenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GL
 void Scene::GRenderElement(value::Element elem, const glm::mat3 &modelMatrix) {
     GRenderMesh(eMeshes[elem], modelMatrix);
 }
+
+glm::vec2 Scene::GetResolution() { return res; }

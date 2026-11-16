@@ -22,24 +22,16 @@ namespace m1 {
         void Update(float deltaTimeSeconds) override;
         void FrameEnd() override;
 
-        void OnInputUpdate(float deltaTime, int mods) override;
         void OnKeyPress(int key, int mods) override;
+        void OnInputUpdate(float deltaTime, int mods) override;
         void OnKeyRelease(int key, int mods) override;
-        void OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) override;
+
         void OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) override;
+        void OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) override;
         void OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) override;
-        void OnMouseScroll(int mouseX, int mouseY, int offsetX, int offsetY) override;
-        void OnWindowResize(int width, int height) override;
 
     protected:
-        glm::vec2 res;
-
-        Player *p1, *p2;
-        Card *selected; Hero *active;   // move to player?
-        std::vector<Card*> cards;
-
-        Dice *dice;
-        
+        Player *p1, *p2;        
         Mesh *circle, *heart;
     };
 }
