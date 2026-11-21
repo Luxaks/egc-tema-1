@@ -9,6 +9,7 @@
 namespace m1 {
     class Card {
     public:
+        // cost of the card
         struct Cost { value::Element elem; int amnt; };
         // hold attribs of card before creating actual object and mesh
         struct Format {
@@ -20,13 +21,21 @@ namespace m1 {
             value::Element elem;
             int costOrHP;
         };
+        // action that card will do upon being resolved
+        struct Action {
+            value::Action act;
+            value::Element elem;
+            int value;
+        };
 
         Card();
+       ~Card();
         Card(const std::string &name, value::CardState next, value::Element ecost, int icost, Scene *scene);
 
         std::string      GetName();
         Cost             GetCost();
         value::CardState GetState();
+        value::CardState GetNext();
 
         void SetCoords(float x, float y);
         void NextState();
@@ -42,12 +51,13 @@ namespace m1 {
         Scene *scene;
         
         glm::vec3 pos;
-        float rx, ry, opq;
-        Mesh *base, *mesh, *overlay;
+        float rx, ry, rs, opq;
+        Mesh *base, *mesh, *timer, *tborder, *counter, *cborder;
         Dice *hcost;
         
         std::string name;
         value::CardState state, next;
         Cost cost;
+        bool hasTimer, hasCounter, amSelected;
     };
 }

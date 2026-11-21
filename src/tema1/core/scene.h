@@ -15,6 +15,7 @@ namespace m1 {
         bool AIOpponent;
 
         void Init() override;
+        virtual void NextTurn();
 
         void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth = 0.0, float alpha = 1.0);
         void GRenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = true);

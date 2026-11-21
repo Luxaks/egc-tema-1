@@ -45,6 +45,7 @@ namespace value {
         SUPPORT,        // card is played as a support card
         SUMMON,         // card is played as a summon
         EQUIP,          // card is played as an equipment
+        EVENT,          // card has an immediate effect
 
         INACTIVE,       // card is an inactive character
         ACTIVE,         // card is the active character
@@ -52,9 +53,22 @@ namespace value {
         CS_LENGTH
     };
 
+    enum Action {
+        NOTHING,        // do nothing
+        ATTACK,         // attack opp's active char
+        HEAL,           // heal my active char
+        DRAWC,          // draw cards
+        DRAWD,          // roll dice
+
+        GATHER,         // or something like that to manip counters (like gathering dice)
+
+        ACT_LENGTH
+    };
+
     enum Layer {
         BOARD,
         CARD,
+        SELECT,
         DICE,
         ELEMENT,
 

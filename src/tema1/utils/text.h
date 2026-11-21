@@ -5,6 +5,7 @@ namespace m1 {
     enum Fonts {
         HACK,
         WENHEI,
+        MERMAID,
 
         F_LENGTH
     };

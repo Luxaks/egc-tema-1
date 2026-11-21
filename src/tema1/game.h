@@ -11,14 +11,18 @@
 
 #include <iostream>
 #include <vector>
+#include <array>
 
 namespace m1 {
     class Game : public Scene {
     public:
         void Init() override;
 
+        void NextTurn() override;
+
     private:
         void InitPlayers();
+        void StartTurn();
 
         void FrameStart() override;
         void Update(float deltaTimeSeconds) override;
@@ -34,9 +38,15 @@ namespace m1 {
 
     protected:
         value::GameState state;
+        int fp, nc; float timePassed; bool setDice[8];
+        const float rollSeconds = 0.6;
 
         Mesh *squareButton, *squareBorder, *circleButton, *circleBorder;
+        Mesh *sparkle, *shadow, *logo, *boardLine;
 
+        Dice* dummyDice[8];
+        std::array<glm::vec2, 8> diceDirs;
+        std::vector<Card::Format> heroes, cards, deckP1, deckP2;
         Player *p1, *p2;
     };
 }

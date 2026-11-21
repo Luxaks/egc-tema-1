@@ -30,6 +30,39 @@ Mesh* mesh::CreatePoly(int n, float z, glm::vec3 color, bool fill) {
     return poly;
 }
 
+Mesh* mesh::CreateSemi(int n, float z, glm::vec3 color, bool fill) {
+    Mesh* semi = new Mesh("semi");
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices;
+
+    vertices.push_back(VertexFormat(glm::vec3(-1,0,z), color));
+
+    for (int i = 0; i < n/2; i++)
+        vertices.push_back(VertexFormat(
+        glm::vec3(
+            cos(Theta(n,i)),
+            sin(Theta(n,i)),
+            z
+        ),
+        color
+    ));
+
+    if (!fill) {
+        semi->SetDrawMode(GL_LINE_LOOP);
+        for (int i = 0; i < n; i++)
+            indices.push_back(i);
+    } else
+        for (int i = 1; i < n/2.0; i++) {
+            indices.push_back(0);
+            indices.push_back(i);
+            indices.push_back(i+1);
+    }
+
+    semi->InitFromData(vertices, indices);
+    return semi;
+}
+
+
 Mesh* mesh::CreateRounded(float z, glm::vec3 color, bool fill) {
     Mesh* round = new Mesh("rounded");
 
@@ -91,6 +124,32 @@ Mesh* mesh::CreateHeart(float z, glm::vec3 color, bool fill) {
 
     heart->InitFromData(vertices, indices);
     return heart;
+}
+
+Mesh* mesh::CreateHourglass(float z, glm::vec3 color, bool fill) {
+    Mesh* hglass = new Mesh("hourglass");
+    
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 0.3,  0.0, z), color),
+        VertexFormat(glm::vec3( 0.6,  0.8, z), color),
+        VertexFormat(glm::vec3(-0.6,  0.8, z), color),
+        VertexFormat(glm::vec3(-0.3,  0.0, z), color),
+        VertexFormat(glm::vec3(-0.6, -0.8, z), color),
+        VertexFormat(glm::vec3( 0.6, -0.8, z), color),
+        VertexFormat(glm::vec3( 0.0,  0.8, z), color),
+        VertexFormat(glm::vec3( 0.0, -0.8, z), color),
+    };
+    
+    std::vector<unsigned int> indices;
+
+    if (!fill) {
+        hglass->SetDrawMode(GL_LINE_LOOP);
+        indices = { 0, 1, 2, 3, 4, 5 };
+    } else
+        indices = { 1, 2, 7, 4, 5, 6 };
+
+    hglass->InitFromData(vertices, indices);
+    return hglass;
 }
 
 Mesh *mesh::CreateElement(value::Element elem, float z) {

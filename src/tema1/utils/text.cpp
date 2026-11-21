@@ -13,6 +13,10 @@ TRender::TRender(const std::string &selfDir, GLuint width, GLuint height) {
 
     fonts[Fonts::WENHEI] = new gfxc::TextRenderer(selfDir, width, height);
     fonts[Fonts::WENHEI]->Load(PATH_JOIN(selfDir, RESOURCE_PATH::FONTS, "HYWenhei85W.ttf"), 12);
+    fonts[Fonts::HACK]->Load(PATH_JOIN(selfDir, RESOURCE_PATH::FONTS, "Hack-Bold.ttf"), 12);
+
+    fonts[Fonts::MERMAID] = new gfxc::TextRenderer(selfDir, width, height);
+    fonts[Fonts::MERMAID]->Load(PATH_JOIN(selfDir, RESOURCE_PATH::FONTS, "Mermaid1001.ttf"), 12);
 }
 
 void TRender::RenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color, bool above) {

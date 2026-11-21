@@ -3,21 +3,18 @@
 using namespace std;
 using namespace m1;
 
-Player::Player(int id, Scene *scene) {
+Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
     this->id    = id;
+    this->deck  = deck;
     this->scene = scene;
 
-    myTurn  = (id == 1);  // first player always goes first
-    AIHuman = (id == 1) && scene->AIOpponent;
-    AISelf  = (id == 2) && scene->AIOpponent;
-
-    playCard    = nullptr;
     selectCard  = nullptr;
     selectHero  = 0;
 
     timePassed    = 0;
     diceTrayX     = 1370;
     diceTrayState = 0;
+    rolling = false;
 
     glm::vec3 boardCol = glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0);
     areaLine = mesh::CreateRounded(value::Layer::BOARD, boardCol, false);
@@ -27,45 +24,31 @@ Player::Player(int id, Scene *scene) {
     dummyBorder = mesh::CreatePoly(4, value::Layer::BOARD, glm::vec3(0x87/255.0, 0x7b/255.0, 0x7c/255.0), false);
     dummySymbol = mesh::CreateNone(   value::Layer::BOARD);
 
-    if (id == 1) dice = {
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-        new Dice(value::Element::NONE, scene),
-    };
-
-    // first 3 cards are always heroes
-    deck = {
-        Card::Format("Ganyu",  value::Element::CRYO, 10),
-        Card::Format("Shenhe", value::Element::CRYO, 10),
-        Card::Format("Skirk",  value::Element::CRYO, 10),
-
-        Card::Format("1", value::Element::NONE, 2, value::CardState::SUMMON),
-        Card::Format("2", value::Element::OMNI, 2, value::CardState::SUMMON),
-        Card::Format("3", value::Element::ANEMO, 2, value::CardState::SUMMON),
-        Card::Format("1", value::Element::GEO, 2, value::CardState::SUPPORT),
-        Card::Format("2", value::Element::PYRO, 2, value::CardState::SUPPORT),
-        Card::Format("3", value::Element::CRYO, 2, value::CardState::SUPPORT),
-        Card::Format("4", value::Element::DENDRO, 2, value::CardState::SUPPORT),
-    };
-
+    // first 3 cards of deck are always heroes
     heroes[0] = new Hero(deck[0].name, deck[0].elem, deck[0].costOrHP, scene);
     heroes[1] = new Hero(deck[1].name, deck[1].elem, deck[1].costOrHP, scene);
     heroes[2] = new Hero(deck[2].name, deck[2].elem, deck[2].costOrHP, scene);
     deck.erase(deck.begin() + 0, deck.begin() + 3);
-
+    // shuffle rest of deck to get playable cards
     auto rng = default_random_engine { Dice::Roll() };
     shuffle(deck.begin(), deck.end(), rng);
 }
 
+void Player::StartTurn(int first, int nCards, bool baseVisible) {
+    myTurn = id == first;
+    ended  = false;
+    this->baseVisible = baseVisible;
+    visible = scene->AIOpponent ? baseVisible : myTurn;
+
+    dice.clear();
+    AddDice(8);
+    Draw(nCards);
+}
+
 void Player::NextTurn() {
     myTurn = !myTurn;
-    if (myTurn) Draw(2);
-    else        diceTrayState = 4;
+    visible = scene->AIOpponent ? baseVisible : myTurn;
+    if (!myTurn) diceTrayState = 4;
 }
 
 void Player::NextHero() {
@@ -84,13 +67,47 @@ void Player::Draw(int n) {
         deck.pop_back();
         hand.push_back(new Card(newCard.name, newCard.type, newCard.elem, newCard.costOrHP, scene));
     }
+
+    // sadly we have to sort for every draw
+    sort(hand.begin(), hand.end(), [](Card* a, Card* b) {
+        value::CardState as = a->GetNext(), bs = b->GetNext();
+        Card::Cost ac =  a->GetCost(), bc = b->GetCost();
+        if (as != bs)
+            return      as < bs;
+        if (ac.amnt != bc.amnt)
+            return ac.amnt < bc.amnt;
+        return     ac.elem < bc.elem;
+    });
+}
+
+void Player::AddDice(int n, value::Element elem) {
+    value::Element elem0 = elem;
+    while (n--) {
+        if (dice.size() == maxDiceSize)
+            break;
+        if (elem0 == value::Element::NONE)
+            elem = Dice::Roll();
+        dice.push_back(new Dice(elem, scene));
+    }
+
+    sort(dice.begin(), dice.end(), [](Dice* a, Dice* b) {
+        return a->GetElem() < b->GetElem();
+    });
 }
 
 void Player::Signal() {
-    for (int &x : selectDice) x = 0;
+    if (!myTurn) return;
+
+    rolling = !rolling;
+    if (rolling) for (int &x : selectDice) x = 0;
+    else sort(dice.begin(), dice.end(), [](Dice* a, Dice* b) {
+        return a->GetElem() < b->GetElem();
+    });
     for (Dice* &d : dice)
         d->Signal();
 }
+
+value::Element Player::GetValueOfDieForFlavour(int i) { return dice[i]->GetElem(); }
 
 void Player::RenderCardBack(const glm::mat3 &model, float zoft) {
     scene->GRenderMesh(dummyCard,
@@ -109,7 +126,7 @@ void Player::RenderCardBack(const glm::mat3 &model, float zoft) {
     , zoft + 0.3);
 }
 
-bool Player::AddDice(Dice::Ret die) {
+bool Player::CountDice(Dice::Ret die) {
     if (die.elem == value::Element::NONE)
         return false;
 
@@ -124,16 +141,54 @@ bool Player::AddDice(Dice::Ret die) {
 void Player::RemoveDice() {
     for (int k = 0; k < dice.size(); k++)
         if (dice[k]->IsSelected()) {
-            AddDice(dice[k]->OnMousePress(0,0,true));
+            CountDice(dice[k]->OnMousePress(0,0,true));
             dice.erase(dice.begin() + k);
             k--;
         }
 }
 
-void Player::CheckCost() {
-    if (playCard == nullptr) return;
+void Player::PlayCard() {
+    selectCard->NextState();
+    bool ok = false;
 
-    Card::Cost cost = playCard->GetCost();
+    switch(selectCard->GetState()) {
+    case value::CardState::SUPPORT:
+        ok = AddCard(selectCard, support);
+        break;
+    case value::CardState::SUMMON:
+        ok = AddCard(selectCard, summon);
+        break;
+    case value::CardState::EQUIP:
+        ok = heroes[selectHero]->Equip(selectCard);
+        break;
+    default:
+        printf("oh noes!\n");
+        exit(EXIT_FAILURE);
+        break;
+    }
+
+    if (ok) {
+        RemoveDice(); int k = 0;
+        for (Card* &c : hand) if (c == selectCard) {
+            hand.erase(hand.begin() + k);
+            break;
+        } else k++;
+    }
+}
+
+bool Player::AddCard(Card* card, std::vector<Card*> &group) {
+    if (group.size() == maxPlaySize)
+        return false;
+
+    group.push_back(card);
+    return true;
+}
+
+void Player::CheckCost() {
+    // shouldn't fail, but just make sure
+    if (selectCard == nullptr) return;
+
+    Card::Cost cost = selectCard->GetCost();
     int mcost[value::Element::NONE] = {0};
 
     /*  selectDice scheme:
@@ -161,12 +216,12 @@ void Player::CheckCost() {
     bool hasAmnt = false, tooMuch = false;
     switch (cost.elem) {
     case value::Element::NONE:
-        printf("any: ");
+        // printf("any: ");
         hasAmnt = mcost[value::Element::OMNI] == cost.amnt;
         break;
 
     case value::Element::OMNI:
-        printf("match: ");
+        // printf("match: ");
         for (int e = value::Element::ANEMO; e < value::Element::NONE && !tooMuch; e++) {
             if (mcost[value::asElem(e)] == cost.amnt) {
                 if (!hasAmnt) hasAmnt = true;
@@ -179,7 +234,7 @@ void Player::CheckCost() {
         break;
 
     default:
-        printf("exact: ");
+        // printf("exact: ");
         hasAmnt = mcost[cost.elem] == cost.amnt;
         for (int e = value::Element::ANEMO; e < value::Element::NONE && !tooMuch; e++)
             if ((mcost[value::asElem(e)] - selectDice[value::Element::OMNI]) && value::asElem(e) != cost.elem)
@@ -188,22 +243,101 @@ void Player::CheckCost() {
     }
 
     if (hasAmnt && !tooMuch)
-        RemoveDice();
+        PlayCard();
+}
+
+void Player::UpdateBoard(float bySelf, float byPlay) {
+    scene->GRenderMesh(areaLine,
+        transform::Translate(70, bySelf)
+      * transform::Scale(65, 100)
+      * transform::Rotate(RADIANS(45))
+    );
+    scene->GRenderMesh(areaLine,
+        transform::Translate(640, bySelf)
+      * transform::Scale(700, 100)
+      * transform::Rotate(RADIANS(45))
+    );
+
+    if (visible) scene->GRenderMesh(areaFill,
+        transform::Translate(diceTrayX, 6 * bySelf)
+      * transform::Scale(90, 220)
+      * transform::Rotate(RADIANS(45))
+    );
+
+    if (deck.size() > 0) RenderCardBack(
+        transform::Translate(70, bySelf)
+      * transform::Rotate(visible ? RADIANS(-2) : RADIANS(185))
+    );
+    if (deck.size() > 1) RenderCardBack(
+        transform::Translate(70, bySelf)
+      * transform::Rotate(visible ? RADIANS(5) : RADIANS(178))
+    , 0.3);
+
+    scene->GRenderMesh(areaLine,
+        transform::Translate(240, byPlay)
+      * transform::Scale(160, 130)
+      * transform::Rotate(RADIANS(45))
+    );
+
+    scene->GRenderMesh(areaLine,
+        transform::Translate(1040, byPlay)
+      * transform::Scale(160, 130)
+      * transform::Rotate(RADIANS(45))
+    );
+}
+
+void Player::UpdateCards(float bySelf, float byPlay, float deltaTime) {
+    int k;
+
+    float cardPosDiv = 1000.0 / (hand.size() + 1); k = 1;
+    if (visible) for (Card* &c : hand) {
+        if (c != selectCard)
+            c->SetCoords(140 + k * cardPosDiv, bySelf);
+        c->Update(deltaTime);
+        k++;
+    } else for (k = 1; k <= hand.size(); k++)
+        RenderCardBack(
+            transform::Translate(140 + k * cardPosDiv, bySelf)
+          * transform::Rotate(M_PI)
+        );
+
+    k = 0; // dicePosDiv = 180/3 = 60
+    if (visible) for (Dice* &d : dice) {
+        d->SetCoords(diceTrayX - 30 + (k%2) * 60, 7.67 * bySelf - (k/2) * 50);
+        d->Update(deltaTime);
+        k++;
+    }
+
+    k = 0;
+    for (Card* &sup : support) {
+        sup->SetCoords(190 + (k%2) * 90, byPlay + 50 - (k/2) * 90);
+        sup->Update(deltaTime);
+        k++;
+    }
+
+    k = 0;
+    for (Card* &sum : summon) {
+        sum->SetCoords(990 + (k%2) * 90, byPlay + 50 - (k/2) * 90);
+        sum->Update(deltaTime);
+        k++;
+    }
+
+    k = 0;
+    for (Hero* &h : heroes) {
+        int offt = 0;
+        if (k != selectHero) offt =  30;
+        if (visible) offt = -offt;
+
+        h->SetCoords(500 + k * 140, byPlay + offt);
+        h->Update(deltaTime);
+        k++;
+    }
 }
 
 void Player::Update(float deltaTime) {
-    AITurn  = AIHuman || (myTurn && !AISelf);
-
-    float bySelf, byPlay;
     int k;
-    
-    if (scene->AIOpponent) {
-        bySelf = (id == 1) ?  75 : 645;
-        byPlay = (id == 1) ? 260 : 460;
-    } else {
-        bySelf = myTurn ?  75 : 645;
-        byPlay = myTurn ? 260 : 460;
-    }
+    float bySelf = visible ?  75 : 645;
+    float byPlay = visible ? 260 : 460;
 
     switch (diceTrayState) {
     case 1:
@@ -229,74 +363,12 @@ void Player::Update(float deltaTime) {
         break;
     }
 
-    scene->GRenderMesh(areaLine,
-        transform::Translate(70, bySelf)
-      * transform::Scale(65, 100)
-      * transform::Rotate(RADIANS(45))
-    );
-    scene->GRenderMesh(areaLine,
-        transform::Translate(640, bySelf)
-      * transform::Scale(700, 100)
-      * transform::Rotate(RADIANS(45))
-    );
-    if (AITurn)
-    scene->GRenderMesh(areaFill,
-        transform::Translate(diceTrayX, 2.2 * bySelf)
-      * transform::Scale(90, 220)
-      * transform::Rotate(RADIANS(45))
-    );
-
-    if (deck.size() > 0)
-    RenderCardBack(
-        transform::Translate(70, bySelf)
-      * transform::Rotate(AITurn ? RADIANS(-2) : RADIANS(185))
-    );
-    if (deck.size() > 1)
-    RenderCardBack(
-        transform::Translate(70, bySelf)
-      * transform::Rotate(AITurn ? RADIANS(5) : RADIANS(178))
-    , 0.3);
-
-    scene->GRenderMesh(areaLine,
-        transform::Translate(100, byPlay)
-      * transform::Scale(65, 100)
-      * transform::Rotate(RADIANS(45))
-    );
-
-    k = 1; float cardPosDiv = 1000.0 / (hand.size() + 1);
-    if (AITurn) for (Card* &c : hand) {
-        if (c != selectCard)
-            c->SetCoords(140 + k * cardPosDiv, bySelf);
-        c->Update(deltaTime);
-        k++;
-    } else for (k = 1; k <= hand.size(); k++)
-        RenderCardBack(
-            transform::Translate(140 + k * cardPosDiv, bySelf)
-          * transform::Rotate(M_PI)
-        );
-
-    k = 0; // dicePosDiv = 180/3 = 60
-    if (AITurn) for (Dice* &d : dice) {
-        d->SetCoords(diceTrayX - 30 + (k%2) * 60, 3.85 * bySelf - (k/2) * 50);
-        d->Update(deltaTime);
-        k++;
-    }
-
-    k = 0;
-    for (Hero* &h : heroes) {
-        int offt = 0;
-        if (k != selectHero) offt =  30;
-        if (AITurn) offt = -offt;
-
-        h->SetCoords(500 + k * 140, byPlay + offt);
-        h->Update(deltaTime);
-        k++;
-    }
+    UpdateBoard(bySelf, byPlay);
+    UpdateCards(bySelf, byPlay, deltaTime);
 }
 
 void Player::OnMousePress(float mouseX, float mouseY) {
-    if (AISelf)  return;
-    if (!myTurn) return;
+    if (!visible || !myTurn) return;
 
     for (Card* &c : hand) {
         selectCard = c->OnMousePress(mouseX, mouseY);
@@ -307,27 +379,29 @@ void Player::OnMousePress(float mouseX, float mouseY) {
     for (Hero* &h : heroes) {
         if (h->OnMousePress(mouseX, mouseY) != nullptr) {
             selectHero = k;
+            scene->NextTurn();
             break;
         }
         k++;
     }
 
+    if (!rolling)
     for (Dice* &d : dice) {
-        if (AddDice(d->OnMousePress(mouseX, mouseY)))
+        if (CountDice(d->OnMousePress(mouseX, mouseY)))
             break;
     }
 }
 
 void Player::OnMouseMove(float mouseX, float mouseY, float deltaX, float deltaY) {
-    if (AISelf)  return;
-    if (!myTurn) return;
+    if (!visible || !myTurn) return;
 
     if (selectCard != nullptr)
         selectCard->OnMouseMove(deltaX, deltaY);
 
     if ((diceTrayState == 0 || diceTrayState == 3)
      && meshResX * mouseX > 1140
-     && meshResY * mouseY < 320
+     && meshResY * mouseY < 600
+     && meshResY * mouseY > 300
     ) {
         diceTrayState = 1;
         timePassed    = 0;
@@ -335,19 +409,18 @@ void Player::OnMouseMove(float mouseX, float mouseY, float deltaX, float deltaY)
 
     if (diceTrayState == 2
      && (meshResX * mouseX < 1140
-     ||  meshResY * mouseY > 320)
+     ||  meshResY * mouseY > 600
+     ||  meshResY * mouseY < 300)
     )
         diceTrayState = 3;
 }
 
 void Player::OnMouseRelease(float mouseX, float mouseY) {
-    if (AISelf) return;
-    if (!myTurn || selectCard == nullptr) return;
+    if (!visible || !myTurn || selectCard == nullptr) return;
 
     if (meshResY * mouseY > 320)
-        playCard = selectCard;
+        CheckCost();
 
-    CheckCost();
     selectCard->OnMouseRelease();
     selectCard = nullptr;
 }

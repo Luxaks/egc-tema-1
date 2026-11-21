@@ -36,4 +36,12 @@ namespace transform {
             0,              0,              1
         );
     }
+
+    inline glm::mat3 Shear(float xradians, float yradians) {
+        return CreateMatrix(
+            1,                  1/tan(xradians),    0,
+            1/tan(yradians),    1,                  0,
+            0,                  0,                  1
+        );
+    }
 }

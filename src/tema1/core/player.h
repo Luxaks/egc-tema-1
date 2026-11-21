@@ -12,12 +12,15 @@
 namespace m1 {
     class Player {
     public:
-        Player(int id, Scene *scene);
+        Player(int id, std::vector<Card::Format>& deck, Scene* scene);
 
+        void StartTurn(int first, int nCards, bool baseVisible);
         void NextTurn();
         void NextHero();
         void Draw(int n);
         void Signal();
+
+        value::Element GetValueOfDieForFlavour(int i);
 
         void Update(float deltaTime);
         void OnMousePress(float mouseX, float mouseY);
@@ -26,14 +29,21 @@ namespace m1 {
 
     private:
         void RenderCardBack(const glm::mat3 &model, float zoft = 0.0);
-        bool AddDice(Dice::Ret die);
+        void UpdateBoard(float bySelf, float byPlay);
+        void UpdateCards(float bySelf, float byPlay, float deltaTime);
+
+        void AddDice(int n, value::Element elem = value::Element::NONE);
+        bool CountDice(Dice::Ret die);
         void RemoveDice();
+
         void CheckCost();
+        void PlayCard();
+        bool AddCard(Card* card, std::vector<Card*> &group);
 
     protected:
         int id;
         Scene *scene;
-        bool AIHuman, AISelf, AITurn, myTurn;
+        bool myTurn, visible, baseVisible, ended;
 
         Hero* heroes[3];                        // always have three chars
         std::vector<Card::Format> deck;         // hard limit of 30
@@ -41,7 +51,7 @@ namespace m1 {
         std::vector<Card*> support, summon;     // hard limit of 4 each
         std::vector<Dice*> dice;                // hard limit of 12
         
-        Card *selectCard, *playCard;
+        Card *selectCard;
         int   selectHero;
         int   selectDice[value::Element::NONE] = {0};
 
@@ -54,5 +64,6 @@ namespace m1 {
         Mesh *dummyCard, *dummyBorder, *dummySymbol;
         float timePassed;
         float diceTrayX; int diceTrayState;
+        bool rolling;
     };
 }

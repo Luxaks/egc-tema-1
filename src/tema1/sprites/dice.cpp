@@ -20,14 +20,35 @@ Dice::Dice(value::Element elem, Scene *scene) {
 }
 
 bool Dice::IsSelected() { return selected; }
+value::Element Dice::GetElem() { return elem; }
+
+void Dice::SetElem(value::Element elem) {
+    this->elem = elem;
+    for (VertexFormat &v : face->vertices)
+        v.color = value::eColors[elem];
+    face->InitFromData(face->vertices, face->indices);
+}
 
 void Dice::SetCoords(float x, float y) {
     pos.x = x;
     pos.y = y;
 }
 
+void Dice::ChangeCoords(float x, float y) {
+    pos.x += x;
+    pos.y += y;
+}
+
 void Dice::SetSize(float r) {
     rd    = r;
+}
+
+// borderS is not updated since these are unselectable anyway
+void Dice::SetZ(float z) {
+    for (VertexFormat &v : face->vertices)
+        v.position = glm::vec3(v.position.x, v.position.y, z);
+    for (VertexFormat &v : borderN->vertices)
+        v.position = glm::vec3(v.position.x, v.position.y, z + 0.1);
 }
 
 void Dice::Update(float deltaTime) {
@@ -48,12 +69,12 @@ void Dice::Update(float deltaTime) {
         }
     }
 
-    scene->GRenderMesh(selected ? borderS : borderN,
+    scene->GRenderMesh(face,
         transform::Translate(pos.x, pos.y)
       * transform::Rotate(RADIANS(90))
       * transform::Scale(rd, rd)
     );
-    scene->GRenderMesh(face,
+    scene->GRenderMesh(selected ? borderS : borderN,
         transform::Translate(pos.x, pos.y)
       * transform::Rotate(RADIANS(90))
       * transform::Scale(rd, rd)

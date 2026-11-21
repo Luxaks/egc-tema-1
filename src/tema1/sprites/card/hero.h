@@ -9,12 +9,28 @@ namespace m1 {
 
         int GetHP();
 
+        bool Equip(Card* equip);
+
         void  Update(float deltaTime) override;
         Card* OnMousePress(float mouseX, float mouseY) override;
+
+    private:
+        void RenderHero();
 
     protected:
         int hp, maxHp;
         value::Element elem, applied;
-        Mesh* heart;
+        
+        static bool meshesCreated;
+        static Mesh *heart, *frozen, *shield, *heroFace;
+        static Mesh *gyHair, *gyHorn, *gyBody, *gyDress;
+        static Mesh *nlHairF, *nlHairB, *nlBody, *nlDress, *nlChest, *nlHat;
+        static Mesh *clHair, *clBody, *clDetail, *clScarf;
+        static Mesh *fsHairF, *fsHairB, *fsBody, *fsBow;
+        static Mesh *vtHat, *vtHair, *vtBraid, *vtBody, *vtVest, *vtShirt;
+        static Mesh *mnHatBase, *mnHatPoint, *mnBraid, *mnBody, *mnStar;
+        static Mesh *htHat, *htBraid, *htCrest, *htFlower, *htBody;
+
+        Card* equip;
     };
 }

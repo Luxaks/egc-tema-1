@@ -8,23 +8,125 @@ void Game::Init() {
     Scene::Init();
 
     // initialise game specifics here
-    squareButton = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(1), true);
-    squareBorder = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0), false);
-    circleButton = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(1), true);
-    circleBorder = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(0), false);
+    squareButton = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0xec/255.0, 0xe4/255.0, 0xd0/255.0), true);
+    squareBorder = mesh::CreateRounded( value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
+    circleButton = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(0xed/255.0, 0xe4/255.0, 0xd0/255.0), true);
+    circleBorder = mesh::CreatePoly(12, value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
 
-    // state = value::GameState::TITLE;
-    state = value::GameState::TURN;
+    
+    sparkle = mesh::CreateEnergy(value::Layer::BOARD);
+    shadow  = mesh::CreatePoly(4, value::Layer::ELEMENT, glm::vec3(0.3, 0.3, 0.3), true);
+    
+    glm::vec3 boardCol = glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0);
+    boardLine = mesh::CreatePoly(3, value::Layer::BOARD, boardCol, true);
+    logo      = mesh::CreateOmni(value::Layer::BOARD);
+    for (VertexFormat &v : logo->vertices) {
+        v.color = boardCol;
+        logo->InitFromData(logo->vertices, logo->indices);
+    }
 
-    // players are initialised post launch!
-    AIOpponent = true;
-    InitPlayers();
+    for (int i = 0; i < 8; i++) {
+        dummyDice[i] = new Dice(value::Element::NONE, this);
+        dummyDice[i]->SetZ(value::Layer::ELEMENT);
+        dummyDice[i]->SetSize(50);
+    }
+
+    /*  vector maths time!
+     *
+     *  1. pick starting positions
+     *  2. pick ending positions
+     *  3. subtract start from end => change vector
+     *    - specifically we have cx = x0 and cy = +-.12
+     *  4. divide change vectors by N => dx and dy
+     *    - N = number of seconds animation is running for
+     *  5. when updating, multiply by dt to get movement
+     *  do these and you get moving dice yayyy i love maths and physics
+     */
+    diceDirs = {{
+        glm::vec2(meshResX * 0.1, meshResY * 0.42),
+        glm::vec2(meshResX * 0.2, meshResY * 0.42),
+        glm::vec2(meshResX * 0.3, meshResY * 0.42),
+        glm::vec2(meshResX * 0.4, meshResY * 0.42),
+        glm::vec2(meshResX * 0.1, meshResY * 0.58),
+        glm::vec2(meshResX * 0.2, meshResY * 0.58),
+        glm::vec2(meshResX * 0.3, meshResY * 0.58),
+        glm::vec2(meshResX * 0.4, meshResY * 0.58),
+    }};
+    
+    // on the first turn: first player is p1, draw 5 cards
+    fp = 1; nc = 5;
+
+    // decks will pick from these
+    heroes = {
+        Card::Format("Venti",  value::Element::ANEMO,   10),
+        Card::Format("Noelle", value::Element::GEO,     10),
+        Card::Format("Fischl", value::Element::ELECTRO, 10),
+        Card::Format("Collei", value::Element::DENDRO,  10),
+        Card::Format("Mona",   value::Element::HYDRO,   10),
+        Card::Format("Hu Tao", value::Element::PYRO,    10),
+        Card::Format("Ganyu",  value::Element::CRYO,    10),
+    };
+    cards = {
+        Card::Format("1", value::Element::NONE, 2, value::CardState::SUMMON),
+        Card::Format("2", value::Element::OMNI, 2, value::CardState::SUMMON),
+        Card::Format("3", value::Element::ANEMO, 2, value::CardState::SUMMON),
+        Card::Format("1", value::Element::GEO, 2, value::CardState::SUPPORT),
+        Card::Format("1", value::Element::ELECTRO, 2, value::CardState::SUPPORT),
+        Card::Format("4", value::Element::DENDRO, 2, value::CardState::SUPPORT),
+        Card::Format("4", value::Element::HYDRO, 2, value::CardState::SUPPORT),
+        Card::Format("2", value::Element::PYRO, 2, value::CardState::SUPPORT),
+        Card::Format("3", value::Element::CRYO, 2, value::CardState::SUPPORT),
+    };
+    
+    state = value::GameState::TITLE;
 }
 
 // also add decks
 void Game::InitPlayers() {
-    p1 = new Player(1, this);
-    p2 = new Player(2, this);
+    int a, b, c;
+
+    a = rand() % 7; b = a; c = a;
+    while (b == a) b = rand() % 7;
+    while (c == a || c == b) c = rand() % 7;
+
+    deckP1.push_back(heroes[a]);
+    deckP1.push_back(heroes[b]);
+    deckP1.push_back(heroes[1]);
+    for (int i = 0; i < 30; i++)
+        deckP1.push_back(cards[i % 9]);
+
+    p1 = new Player(1, deckP1, this);
+
+    a = rand() % 7; b = a; c = a;
+    while (b == a) b = rand() % 7;
+    while (c == a || c == b) c = rand() % 7;
+
+    deckP2.push_back(heroes[a]);
+    deckP2.push_back(heroes[b]);
+    deckP2.push_back(heroes[c]);
+    for (int i = 0; i < 30; i++)
+        deckP2.push_back(cards[i % 9]);
+
+    p2 = new Player(2, deckP2, this);
+
+    StartTurn();
+}
+
+// game start goes here via InitPlayers, subsequent turns go here directly
+void Game::StartTurn() {
+    // p1 is the "default" player so pass true, then in p2 pass false
+    p1->StartTurn(fp, nc, true);
+    p2->StartTurn(fp, nc, false);
+    // draw 2 cards on subsequent turns
+    nc = 2;
+
+    state = value::GameState::ROLL;
+    timePassed = 0;
+    for (int i = 0; i < 8; i++) {
+        dummyDice[i]->SetCoords(diceDirs[i].x, diceDirs[i].y);
+        dummyDice[i]->Signal();
+        setDice[i] = true;
+    }
 }
 
 void Game::FrameStart() {
@@ -37,23 +139,115 @@ void Game::FrameStart() {
 
 void Game::Update(float deltaTimeSeconds) {
     switch (state) {
-    case value::GameState::TITLE:
-        // GRenderMesh(squareButton,
-
+    case value::GameState::TITLE: {
+        GRenderText(
+            Fonts::MERMAID, "G",
+            620, 250, 8,
+            glm::vec3(1)
+        );
+        GRenderText(
+            Fonts::MERMAID, "RAPHICS  ",
+            680, 270, 5,
+            glm::vec3(1)
+        );
+        GRenderText(
+            Fonts::MERMAID, "I",
+            940, 250, 8,
+            glm::vec3(1)
+        );
+        GRenderText(
+            Fonts::MERMAID, "NVOKATION",
+            970, 270, 5,
+            glm::vec3(1)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5, meshResY * 0.75 - 70)
+          * transform::Scale(25, 25)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5 - 220, meshResY * 0.75 - 50)
+          * transform::Rotate(RADIANS(-15))
+          * transform::Scale(40, 10)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5 + 220, meshResY * 0.75 - 50)
+          * transform::Rotate(RADIANS(15))
+          * transform::Scale(40, 10)
+        );
+        for (int k = 0; k < 2; k++) {       // for edit deck: k < 3
+            GRenderMesh(squareButton,
+                transform::Translate(meshResX * 0.5, meshResY * 0.43 - k * 100)
+              * transform::Scale(200, 35)
+              * transform::Rotate(RADIANS(45))
+            );
+            GRenderMesh(squareBorder,
+                transform::Translate(meshResX * 0.5, meshResY * 0.43 - k * 100)
+              * transform::Scale(190, 30)
+              * transform::Rotate(RADIANS(45))
+            );
+        }
+        GRenderText(
+            Fonts::WENHEI, "Play Against AI",
+            815, 600, 3,
+            glm::vec3(0x3e/255.0, 0x56/255.0, 0x68/255.0)
+        );
+        GRenderText(
+            Fonts::WENHEI, "Play Against Human",
+            775, 750, 3,
+            glm::vec3(0x3e/255.0, 0x56/255.0, 0x68/255.0)
+        );
+        // GRenderText(
+        //     Fonts::WENHEI, "Edit Decks",
+        //     855, 900, 3,
+        //     glm::vec3(0x3e/255.0, 0x56/255.0, 0x68/255.0)
         // );
-        // GRenderMesh(squareBorder,
-        // );
-        GRenderText(Fonts::WENHEI, "Play!",
-            500, 600, 5,
-            glm::vec3(0x85/255.0, 0x97/255.0, 0xa4/255.0),
-            true);
-        break;
-    default:
-        p1->Update(deltaTimeSeconds);
-        p2->Update(deltaTimeSeconds);
         break;
     }
 
+    case value::GameState::ROLL:
+        for (int i  = 0; i < 8; i++) {
+            if (timePassed <= rollSeconds)
+                dummyDice[i]->ChangeCoords(
+                    diceDirs[i].x * deltaTimeSeconds / rollSeconds,
+                    (i < 4 ? -1 : 1) * meshResY * 0.12 * deltaTimeSeconds / rollSeconds
+                );
+            else if (setDice[i]) {
+                dummyDice[i]->Signal();
+                dummyDice[i]->SetElem(i < 4 ? p1->GetValueOfDieForFlavour(2*i) : p2->GetValueOfDieForFlavour(2*(i-4)));
+                setDice[i] = false;    // use flag so we don't access this.player.dice.element each frame for no reason
+            }
+            dummyDice[i]->Update(deltaTimeSeconds);
+        }
+        timePassed += deltaTimeSeconds;
+        if (timePassed >= 3)
+            state = value::GameState::TURN;
+        break;
+    default:
+        break;
+    }
+
+    if (state != value::GameState::TITLE && state != value::GameState::CONFIG) {
+        p1->Update(deltaTimeSeconds);
+        p2->Update(deltaTimeSeconds);
+        GRenderMesh(logo, transform::Translate(meshResX/2, meshResY/2) * transform::Scale(16,16));
+        GRenderMesh(boardLine,
+            transform::Translate(meshResX/2 - 80, meshResY/2)
+          * transform::Scale(120, 2)
+          * transform::Rotate(M_PI)
+        );
+        GRenderMesh(boardLine,
+            transform::Translate(meshResX/2 + 80, meshResY/2)
+          * transform::Scale(120, 2)
+        );
+    }
+
+    // render stupid useless alpha value last
+    if (state == value::GameState::ROLL)
+        GRenderMesh(shadow,
+            transform::Translate(meshResX / 2., meshResY / 2.)
+          * transform::Scale(meshResX, meshResY)
+          * transform::Rotate(RADIANS(45))
+        , -0.1, 0.9);
 
     // coords are real = (0,0) is top left
     // scale is exponential-ish (1 is very small, but 2 is already quite big)
@@ -69,22 +263,26 @@ void Game::Update(float deltaTimeSeconds) {
 
 void Game::FrameEnd() {}
 
+void Game::NextTurn() {
+    p1->NextTurn();
+    p2->NextTurn();
+}
+
 void Game::OnKeyPress(int key, int mods) {
-    // if (key == GLFW_KEY_P) printf(
-        //     "Card: %4d %4d\nMaus: %4d %4d %4d %4d\n",
-        //     cardx, cardy,
-        //     mausx, mausy, maudx, maudy
-        // );
+    // keybinds work only if L CTRL pressed
+    if (!(mods & 2)) return;
 
-        // if (key == GLFW_KEY_O) cardSelected = true;
-
+    // force pass turn
     if (key == GLFW_KEY_ENTER) {
         p1->NextTurn();
         p2->NextTurn();
     }
 
-    if (key == GLFW_KEY_M)
+    // force toggle reroll
+    if (key == GLFW_KEY_R) {
         p1->Signal();
+        p2->Signal();
+    }
 }
 
 void Game::OnInputUpdate(float deltaTime, int mods) {}
@@ -95,18 +293,55 @@ void Game::OnKeyRelease(int key, int mods) {
 
 void Game::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     if (!IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT)) return;
+    if (state == value::GameState::ROLL)             return;
+
+    // normalised mouse coords
+    float mx = mouseX / res.x;
+    float my = (res.y - mouseY) / res.y;
 
     if (state == value::GameState::TITLE) {
+        for (int k = 0; k < 2; k++) {
+            bool nextState = false;
+
+            // normalised button coords
+            float bx0 = (meshResX * 0.5 - 100) / meshResX;
+            float by0 = (meshResY * 0.43 - k * 100 - 17.5) / meshResY;
+            float bx1 = (meshResX * 0.5 + 100) / meshResX;
+            float by1 = (meshResY * 0.43 - k * 100 + 17.5) / meshResY;
+
+            if (bx0 <= mx && mx <= bx1
+             && by0 <= my && my <= by1)
+            switch (k) {
+            case 0:     // play AI
+                AIOpponent = true;
+                nextState  = true;
+                break;
+            case 1:     // play human
+                AIOpponent = false;
+                nextState  = true;
+                break;
+            // edit decks: unused
+            case 2:
+                state = value::GameState::CONFIG;
+                break;
+            }
+
+            if (nextState) {
+                InitPlayers();
+                break;
+            }
+        }
 
         return;
     }
 
-    p1->OnMousePress(mouseX / res.x, (res.y - mouseY) / res.y);
-    p2->OnMousePress(mouseX / res.x, (res.y - mouseY) / res.y);
+    p1->OnMousePress(mx, my);
+    p2->OnMousePress(mx, my);
 }
 
 void Game::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
     if (state == value::GameState::TITLE) return;
+    if (state == value::GameState::ROLL)  return;
 
     p1->OnMouseMove(
         mouseX / res.x, (res.y - mouseY) / res.y,
@@ -121,6 +356,7 @@ void Game::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
 void Game::OnMouseBtnRelease(int mouseX, int mouseY, int button, int mods) {
     if (!IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT)) return;
     if (state == value::GameState::TITLE)            return;
+    if (state == value::GameState::ROLL)             return;
 
     p1->OnMouseRelease(mouseX / res.x, (res.y - mouseY) / res.y);
     p2->OnMouseRelease(mouseX / res.x, (res.y - mouseY) / res.y);

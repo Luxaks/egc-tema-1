@@ -3,6 +3,16 @@
 using namespace std;
 using namespace m1;
 
+bool Hero::meshesCreated = false;
+Mesh *Hero::heart, *Hero::frozen, *Hero::shield, *Hero::heroFace;
+Mesh *Hero::gyHair, *Hero::gyHorn, *Hero::gyBody, *Hero::gyDress;
+Mesh *Hero::nlHairF, *Hero::nlHairB, *Hero::nlBody, *Hero::nlDress, *Hero::nlChest, *Hero::nlHat;
+Mesh *Hero::clHair, *Hero::clBody, *Hero::clDetail, *Hero::clScarf;
+Mesh *Hero::fsHairF, *Hero::fsHairB, *Hero::fsBody, *Hero::fsBow;
+Mesh *Hero::vtHat, *Hero::vtHair, *Hero::vtBraid, *Hero::vtBody, *Hero::vtVest, *Hero::vtShirt;
+Mesh *Hero::mnHatBase, *Hero::mnHatPoint, *Hero::mnBraid, *Hero::mnBody, *Hero::mnStar;
+Mesh *Hero::htHat, *Hero::htBraid, *Hero::htCrest, *Hero::htFlower, *Hero::htBody;
+
 Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): Card() {
     this->name  = name;
     this->elem  = elem;
@@ -12,17 +22,199 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
     state = value::CardState::INACTIVE;
     next  = value::CardState::ACTIVE;
 
-    heart = mesh::CreateHeart(0, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
+    //  create meshes statically cause there is no need to make multiple copies
+    // just make sure you dont overwrite them since that defeats the whole purpose
+    if (!meshesCreated) {
+        meshesCreated = true;
+
+        heart    = mesh::CreateHeart(pos.z + 0.1, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
+        frozen   = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
+        shield   = mesh::CreatePoly(6, pos.z + 0.9, glm::vec3(0xfe/255.0, 0xfe/255.0, 0xca/255.0), true);
+        heroFace = mesh::CreatePoly(16, pos.z + 0.2, glm::vec3(0xff/255.0, 0xed/255.0, 0xc5/255.0), true);
+
+        {   // GANYU
+            gyBody  = mesh::CreatePoly(4, pos.z + 0.2,  glm::vec3(0x6d/255.0, 0x51/255.0, 0x5a/255.0), true);
+            gyHair  = mesh::CreatePoly(3, pos.z + 0.3,  glm::vec3(0xd5/255.0, 0xe4/255.0, 0xf8/255.0), true);
+            gyHorn  = mesh::CreatePoly(3, pos.z + 0.25, glm::vec3(0xc3/255.0, 0x4d/255.0, 0x54/255.0), true);
+            gyDress = mesh::CreatePoly(3, pos.z + 0.25, glm::vec3(0xf8/255.0, 0xf7/255.0, 0xf8/255.0), true);
+        }
+
+        {   // NOELLE
+            nlHairF = mesh::CreateSemi(16, pos.z + 0.3,  glm::vec3(0xd1/255.0, 0xcd/255.0, 0xde/255.0), true);
+            nlHairB = mesh::CreatePoly(4,  pos.z + 0.15, glm::vec3(0xd1/255.0, 0xcd/255.0, 0xde/255.0), true);
+            nlBody  = mesh::CreatePoly(3,  pos.z + 0.16, glm::vec3(0xc4/255.0, 0x2a/255.0, 0x5e/255.0), true);
+            nlDress = mesh::CreatePoly(3,  pos.z + 0.17, glm::vec3(0x2a/255.0, 0x29/255.0, 0x2e/255.0), true);
+            nlChest = mesh::CreatePoly(4,  pos.z + 0.18, glm::vec3(0xfa/255.0, 0xf8/255.0, 0xf4/255.0), true);
+            nlHat   = mesh::CreatePoly(5,  pos.z + 0.31, glm::vec3(0xfa/255.0, 0xf8/255.0, 0xf4/255.0), true);
+        }
+
+        {   // COLLEI
+            clHair   = mesh::CreatePoly(3, pos.z + 0.3, glm::vec3(0xbf/255.0, 0xce/255.0, 0x74/255.0), true);
+            clBody   = mesh::CreatePoly(4, pos.z + 0.2, glm::vec3(0x49/255.0, 0x3e/255.0, 0x3e/255.0), true);
+            clDetail = mesh::CreatePoly(4, pos.z + 0.3, glm::vec3(0x7b/255.0, 0x7f/255.0, 0x37/255.0), true);
+            clScarf  = mesh::CreatePoly(4, pos.z + 0.2, glm::vec3(0xff/255.0, 0xde/255.0, 0x81/255.0), true);
+        }
+
+        {   // FISCHL
+            fsHairF = mesh::CreatePoly(3, pos.z + 0.3,   glm::vec3(0xf9/255.0, 0xdd/255.0, 0xad/255.0), true);
+            fsHairB = mesh::CreatePoly(4, pos.z + 0.15,  glm::vec3(0xf9/255.0, 0xdd/255.0, 0xad/255.0), true);
+            fsBody  = mesh::CreatePoly(4, pos.z + 0.16,  glm::vec3(0x4e/255.0, 0x3d/255.0, 0x43/255.0), true);
+            fsBow   = mesh::CreateHourglass(pos.z + 0.2, glm::vec3(0xbf/255.0, 0x7a/255.0, 0xfb/255.0), true);
+        }
+
+        {   // VENTI
+            vtHat   = mesh::CreatePoly(16, pos.z + 0.15,  glm::vec3(0x2c/255.0, 0x9d/255.0, 0x81/255.0), true);
+            vtHair  = mesh::CreatePoly(3,  pos.z + 0.3,   glm::vec3(0x19/255.0, 0x22/255.0, 0x33/255.0), true);
+            vtBraid = mesh::CreatePoly(4,  pos.z + 0.18,  glm::vec3(0x19/255.0, 0x22/255.0, 0x33/255.0), true);
+            vtBody  = mesh::CreatePoly(4,  pos.z + 0.16,  glm::vec3(0x3d/255.0, 0xa0/255.0, 0x84/255.0), true);
+            vtShirt = mesh::CreatePoly(16, pos.z + 0.165, glm::vec3(1), true);
+            vtVest  = mesh::CreatePoly(3,  pos.z + 0.17,  glm::vec3(0x4b/255.0, 0x36/255.0, 0x23/255.0), true);
+
+            // pretty braid ends :3
+            vtBraid->vertices[2].color = glm::vec3(0x1a/255.0, 0xa6/255.0, 0xd7/255.0);
+            vtBraid->vertices[3].color = glm::vec3(0x1a/255.0, 0xa6/255.0, 0xd7/255.0);
+            vtBraid->InitFromData(vtBraid->vertices, vtBraid->indices);
+        }
+
+        {   // MONA
+            mnHatBase  = mesh::CreatePoly(16, pos.z + 0.21, glm::vec3(0x61/255.0, 0x48/255.0, 0x8a/255.0), true);
+            mnHatPoint = mesh::CreatePoly(3, pos.z + 0.22,  glm::vec3(0x61/255.0, 0x48/255.0, 0x8a/255.0), true);
+            mnBraid    = mesh::CreateRounded(pos.z + 0.17,  glm::vec3(0x50/255.0, 0x4a/255.0, 0x60/255.0), true);
+            mnBody     = mesh::CreatePoly(4, pos.z + 0.18,  glm::vec3(0x61/255.0, 0x48/255.0, 0x8a/255.0), true);
+            mnStar     = mesh::CreateEnergy(pos.z + 0.19);
+
+            mnHatPoint->vertices[0].color = glm::vec3(0xa6/255.0, 0x31/255.0, 0x42/255.0);
+            mnHatPoint->InitFromData(mnHatPoint->vertices, mnHatPoint->indices);
+        }
+
+        {   // HU TAO
+            htHat = mesh::CreatePoly(4, pos.z + 0.21,    glm::vec3(0x36/255.0, 0x22/255.0, 0x1b/255.0), true);
+            htBraid = mesh::CreateRounded(pos.z + 0.17,  glm::vec3(0x67/255.0, 0x49/255.0, 0x4b/255.0), true);
+            htCrest = mesh::CreatePoly(4, pos.z + 0.22,  glm::vec3(0xe9/255.0, 0xc0/255.0, 0x7e/255.0), true);
+            htFlower = mesh::CreatePoly(5, pos.z + 0.22, glm::vec3(0xf3/255.0, 0x3e/255.0, 0x23/255.0), true);
+            htBody = mesh::CreatePoly(4, pos.z + 0.18,   glm::vec3(0x36/255.0, 0x22/255.0, 0x1b/255.0), true);
+        }
+    }
 }
 
 int Hero::GetHP() { return hp; }
 
+bool Hero::Equip(Card* equip) {
+    if (this->equip != nullptr)
+        return false;
+
+    this->equip = equip;
+    return true;
+}
+
+void Hero::RenderHero() {
+    scene->GRenderMesh(heroFace, transform::Translate(pos.x, pos.y + 20) * transform::Scale(15,15));
+
+    // i know this is terrible programming but realistically it's not much different from using a dict
+    if (name == "Ganyu") {
+        scene->GRenderMesh(gyBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+        scene->GRenderMesh(gyHair, transform::Translate(pos.x - 10, pos.y + 25) * transform::Rotate(RADIANS(-105)) * transform::Scale(25,10));
+        scene->GRenderMesh(gyHair, transform::Translate(pos.x + 10, pos.y + 25) * transform::Rotate(RADIANS(-75)) * transform::Scale(25,10));
+        scene->GRenderMesh(gyHorn, transform::Translate(pos.x - 12, pos.y + 30) * transform::Rotate(RADIANS(135)) * transform::Scale(15,10));
+        scene->GRenderMesh(gyHorn, transform::Translate(pos.x + 12, pos.y + 30) * transform::Rotate(RADIANS(45)) * transform::Scale(15,10));
+        scene->GRenderMesh(gyDress, transform::Translate(pos.x, pos.y - 15) * transform::Rotate(RADIANS(-90)) * transform::Scale(20,15));
+    }
+
+    if (name == "Noelle") {
+        scene->GRenderMesh(nlHairF, transform::Translate(pos.x, pos.y + 22) * transform::Scale(18,17));
+        scene->GRenderMesh(nlHairB, transform::Translate(pos.x, pos.y + 16) * transform::Scale(22,20) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(nlBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(20,30) * transform::Rotate(RADIANS(90)));
+        scene->GRenderMesh(nlDress, transform::Translate(pos.x, pos.y - 3) * transform::Scale(15,22) * transform::Rotate(RADIANS(90)));
+        scene->GRenderMesh(nlChest, transform::Translate(pos.x, pos.y - 5) * transform::Scale(8,12) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(nlHat, transform::Translate(pos.x, pos.y + 36) * transform::Scale(10,5) * transform::Rotate(RADIANS(90)));
+    }
+    
+    if (name == "Collei") {
+        scene->GRenderMesh(clBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+        scene->GRenderMesh(clHair, transform::Translate(pos.x - 10, pos.y + 25) * transform::Rotate(RADIANS(-105)) * transform::Scale(25,10));
+        scene->GRenderMesh(clHair, transform::Translate(pos.x + 10, pos.y + 25) * transform::Rotate(RADIANS(-75)) * transform::Scale(25,10));
+        scene->GRenderMesh(clScarf, transform::Translate(pos.x + 10, pos.y - 8) * transform::Rotate(RADIANS(25)) * transform::Scale(5,20));
+        scene->GRenderMesh(clDetail, transform::Translate(pos.x, pos.y - 2) * transform::Scale(9,4) * transform::Rotate(RADIANS(45)));
+    }
+
+    if (name == "Fischl") {
+        scene->GRenderMesh(fsHairF,
+            transform::Translate(pos.x + 5, pos.y + 28) * transform::Scale(1.6, 1.4)
+          * transform::Shear(RADIANS(130), RADIANS(90)) * transform::Rotate(RADIANS(-90))
+          * transform::Scale(10, 10)
+        );
+        scene->GRenderMesh(fsHairF, transform::Translate(pos.x - 12, pos.y + 28) * transform::Rotate(RADIANS(-120)) * transform::Scale(12,8));
+        scene->GRenderMesh(fsHairF, transform::Translate(pos.x + 12, pos.y + 28) * transform::Rotate(RADIANS(-60)) * transform::Scale(12,8));
+        scene->GRenderMesh(fsHairB, transform::Translate(pos.x, pos.y + 12) * transform::Scale(22,25) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(fsBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+        scene->GRenderMesh(fsBow, transform::Translate(pos.x, pos.y - 3) * transform::Scale(6,6) * transform::Rotate(RADIANS(90)));
+    }
+
+    if (name == "Venti") {
+        scene->GRenderMesh(vtHat, transform::Translate(pos.x, pos.y + 32) * transform::Scale(16,12));
+        scene->GRenderMesh(vtHair,
+            transform::Translate(pos.x - 10, pos.y + 29) * transform::Shear(RADIANS(60), RADIANS(90))
+          * transform::Rotate(RADIANS(-90)) * transform::Scale(12,10)
+        );
+        scene->GRenderMesh(vtHair,
+            transform::Translate(pos.x + 10, pos.y + 29) * transform::Shear(RADIANS(120), RADIANS(90))
+          * transform::Rotate(RADIANS(-90)) * transform::Scale(12,10));
+        scene->GRenderMesh(vtBraid, transform::Translate(pos.x - 12, pos.y + 8) * transform::Scale(3,14) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(vtBraid, transform::Translate(pos.x + 12, pos.y + 8) * transform::Scale(3,14) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(vtBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+        scene->GRenderMesh(vtVest, transform::Translate(pos.x, pos.y - 15) * transform::Rotate(RADIANS(-90)) * transform::Scale(20,15));
+        scene->GRenderMesh(vtShirt, transform::Translate(pos.x, pos.y - 5) * transform::Scale(8,8));
+    }
+
+    if (name == "Mona") {
+        scene->GRenderMesh(mnHatBase, transform::Translate(pos.x, pos.y + 32) * transform::Scale(24,8));
+        scene->GRenderMesh(mnHatPoint,
+            transform::Translate(pos.x + 6, pos.y + 40) * transform::Shear(RADIANS(65), RADIANS(90))
+          * transform::Rotate(RADIANS(90)) * transform::Scale(20,15)
+        );
+        scene->GRenderMesh(mnBraid,
+            transform::Translate(pos.x - 13, pos.y + 12) * transform::Rotate(RADIANS(90))
+          * transform::Scale(30,5) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(mnBraid,
+            transform::Translate(pos.x + 13, pos.y + 12) * transform::Rotate(RADIANS(90))
+          * transform::Scale(30,5) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(mnBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+        scene->GRenderMesh(mnStar, transform::Translate(pos.x, pos.y - 5) * transform::Scale(8,8));
+    }
+
+    if (name == "Hu Tao") {
+        scene->GRenderMesh(htHat, transform::Translate(pos.x, pos.y + 36) * transform::Scale(24,12) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(htHat, transform::Translate(pos.x, pos.y + 30) * transform::Scale(30,4) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(htBraid,
+            transform::Translate(pos.x - 13, pos.y + 12) * transform::Rotate(RADIANS(90))
+          * transform::Scale(30,5) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(htBraid,
+            transform::Translate(pos.x + 13, pos.y + 12) * transform::Rotate(RADIANS(90))
+          * transform::Scale(30,5) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(htCrest, transform::Translate(pos.x, pos.y + 36) * transform::Scale(5,5) * transform::Rotate(RADIANS(45)));
+        scene->GRenderMesh(htFlower, transform::Translate(pos.x + 15, pos.y + 36) * transform::Rotate(RADIANS(80)) * transform::Scale(5,5));
+        scene->GRenderMesh(htBody, transform::Translate(pos.x, pos.y - 10) * transform::Scale(15,25));
+    }
+}
+
 void Hero::Update(float deltaTime) {
+    float cx = pos.x - rx * 0.75;
+    float cy = pos.y + ry * 0.65 + 5;
+
     scene->GRenderMesh(base,
         transform::Translate(pos.x, pos.y)
       * transform::Scale(rx, ry)
       * transform::Rotate(RADIANS(45))
     );
+
+    scene->GRenderMesh(heart, transform::Translate(cx,cy) * transform::Scale(5,5));
+
+    scene->GRenderText(Fonts::WENHEI, to_string(hp),
+        baseResX * cx / meshResX - (hp < 10 ? 6 : 12),
+        baseResY * (meshResY - cy) / meshResY - 6,
+    2, glm::vec3(1));
+
+    RenderHero();
 }
 
 Card* Hero::OnMousePress(float mouseX, float mouseY) {
@@ -33,8 +225,10 @@ Card* Hero::OnMousePress(float mouseX, float mouseY) {
     float py1 = (pos.y + ry) / meshResY;
 
     if (px0 <= mouseX && mouseX <= px1
-     && py0 <= mouseY && mouseY <= py1)
+     && py0 <= mouseY && mouseY <= py1) {
         ret = this;
+        printf("%s\n", name.c_str());
+     }
 
     return ret;
 }

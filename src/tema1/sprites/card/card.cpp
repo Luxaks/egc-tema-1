@@ -8,12 +8,16 @@ Card::Card() {
     state = value::CardState::HAND;
     
     pos = glm::vec3(0, 0, value::Layer::CARD);
-    rx = 60;
-    ry = 90;
+    rx  = 60;
+    ry  = 90;
+    rs  = 50;
     opq = 0;
 
-    base    = mesh::CreatePoly(4, pos.z, glm::vec3(1), true);
-    overlay = mesh::CreatePoly(4, pos.z + 0.1, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
+    base    = mesh::CreatePoly(4, pos.z, glm::vec3(0xb8/255.0, 0xb8/255.0, 0xb8/255.0), true);
+    timer   = mesh::CreateHourglass(pos.z + 0.1, glm::vec3(0x94/255.0, 0x79/255.0, 0x5e/255.0), true);
+    counter = mesh::CreatePoly(12,  pos.z + 0.1, glm::vec3(0x84/255.0, 0xb9/255.0, 0xc6/255.0), true);
+    tborder = mesh::CreateHourglass(pos.z + 0.2, glm::vec3(0x5b/255.0, 0x50/255.0, 0x43/255.0), false);
+    cborder = mesh::CreatePoly(12,  pos.z + 0.2, glm::vec3(0x49/255.0, 0x71/255.0, 0x7d/255.0), false);
 }
 
 Card::Card(const string &name, value::CardState next, value::Element ecost, int icost, Scene *scene): Card() {
@@ -24,13 +28,35 @@ Card::Card(const string &name, value::CardState next, value::Element ecost, int 
     cost.elem = ecost;
     cost.amnt = icost;
 
+    hasTimer   = ecost < value::Element::DENDRO;
+    hasCounter = ecost > value::Element::ELECTRO;
+    amSelected = false;
+
     hcost = new Dice(cost.elem, scene);
     hcost->SetSize(15);
+
+    switch (next) {
+    case value::CardState::SUPPORT:
+        mesh = mesh::CreatePoly(4, pos.z + 0.1, glm::vec3(1,0,0), true);
+        break;
+    case value::CardState::SUMMON:
+        mesh = mesh::CreatePoly(5, pos.z + 0.1, glm::vec3(0,0,1), true);
+        break;
+    case value::CardState::EQUIP:
+        mesh = mesh::CreatePoly(3, pos.z + 0.1, glm::vec3(0,1,0), true);
+        break;
+    default:
+        mesh = nullptr;
+        break;
+    }
 }
+
+Card::~Card() { printf("card died\n"); }
 
 string           Card::GetName()  { return  name; }
 Card::Cost       Card::GetCost()  { return  cost; }
 value::CardState Card::GetState() { return state; }
+value::CardState Card::GetNext()  { return  next; }
 
 void Card::SetCoords(float x, float y) {
     pos.x = x;
@@ -45,20 +71,61 @@ void Card::NextState() {
 
 void Card::Update(float deltaTime) {
     float cx = pos.x - rx * 0.75;
-    float cy = pos.y + ry * 0.65;
+    float cy = pos.y + ry * 0.65;    
+    float px = pos.x + rs * 0.75;
+    float py = pos.y + rs * 0.75;
 
-    scene->GRenderMesh(base,
-        transform::Translate(pos.x, pos.y)
-      * transform::Scale(rx, ry)
-      * transform::Rotate(RADIANS(45))
-    );
+    if (state == value::CardState::HAND) {
+        // since GRenderMesh's depth is an offset, make sure the original is subtracted before going to an absolute value
+        scene->GRenderMesh(base,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(rx, ry)
+          * transform::Rotate(RADIANS(45)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
 
-    hcost->SetCoords(cx, cy);
-    hcost->Update(deltaTime);
-    scene->GRenderText(Fonts::WENHEI, to_string(cost.amnt),
-        baseResX * cx / meshResX - 6,
-        baseResY * (meshResY - cy) / meshResY - 7,
-    2, glm::vec3(1));
+        hcost->SetCoords(cx, cy);
+        hcost->Update(deltaTime);
+
+        scene->GRenderText(Fonts::WENHEI, to_string(cost.amnt),
+            baseResX * cx / meshResX - 6,
+            baseResY * (meshResY - cy) / meshResY - 9,
+        2, cost.elem == value::Element::OMNI ? glm::vec3(0) : glm::vec3(1));
+    } else {
+        scene->GRenderMesh(base,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(rs, rs)
+          * transform::Rotate(RADIANS(45))
+        );
+
+        if (hasTimer) {
+            scene->GRenderMesh(timer,
+                transform::Translate(px, py)
+              * transform::Scale(20, 18)
+            );
+            scene->GRenderMesh(tborder,
+                transform::Translate(px, py)
+              * transform::Scale(20, 18)
+            );
+        }
+        if (hasCounter) {
+            scene->GRenderMesh(counter,
+                transform::Translate(px, py)
+              * transform::Scale(15, 15)
+            );
+            scene->GRenderMesh(cborder,
+                transform::Translate(px, py)
+              * transform::Scale(15, 15)
+            );
+        }
+    }
+
+    if (mesh != nullptr)
+        scene->GRenderMesh(mesh,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(25, 25)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+
 
     // scene->GRenderMesh(overlay,
     //     transform::Translate(pos.x, pos.y)
@@ -82,6 +149,7 @@ Card* Card::OnMousePress(float mouseX, float mouseY) {
     if (px0 <= mouseX && mouseX <= px1
      && py0 <= mouseY && mouseY <= py1) {
         ret = this;
+        amSelected = true;
         opq = 0.5;
     }
 
@@ -94,5 +162,6 @@ void Card::OnMouseMove(float deltaX, float deltaY) {
 }
 
 void Card::OnMouseRelease() {
+    amSelected = false;
     opq = 0;
 }

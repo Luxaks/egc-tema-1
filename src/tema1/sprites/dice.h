@@ -13,9 +13,13 @@ namespace m1 {
         Dice(value::Element elem, Scene *scene);
 
         bool IsSelected();
+        value::Element GetElem();
+        void SetElem(value::Element elem);
 
         void SetCoords(float x, float y);
+        void ChangeCoords(float x, float y);     // same as SetCoords(GetCoords + x)
         void SetSize(float r);
+        void SetZ(float z);
 
         void Update(float deltaTime);
         void Signal();

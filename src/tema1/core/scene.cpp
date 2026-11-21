@@ -27,6 +27,10 @@ void Scene::Init() {
         eMeshes[e] = mesh::CreateElement(value::asElem(e), value::Layer::ELEMENT);
 }
 
+void Scene::NextTurn() {
+    printf("nothing lol\n");
+}
+
 void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth, float alpha) {
     if (!mesh) return;
 

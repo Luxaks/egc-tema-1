@@ -3,9 +3,9 @@
 # Progress
 
 This is a log of my daily progress with the project.
-Due to the nature of my workflow, Git commits don't align exactly with these (since I tend to let uncommitted changes pile up before pusing, so, sorry!)
+Due to the nature of my workflow, Git logs don't align exactly with these (since I tend to let changes pile up before committing, so, sorry!)
 
-Also, I counted days based on the hours worked, so breaking a task across 2 actual days was counted as a single day.
+Days were counted based on the hours worked. The total time was a little over 2 weeks in real time.
 
 ## Day 1
 
@@ -39,6 +39,8 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 - Added depth-based text rendering (yay!)
     - found that it required disabling `GL_DEPTH_TEST` and implemented via subclass of the framework-provided text renderer
     - later improved custom text renderer by adding a font manager
+        - later still it turned out that this is still buggy but there is no obvious/easy way to fix it, possibly an entirely new text rendering engine is needed (although the framework implementation is pretty much the standard way to do it so I have no idea how I could improve it at this point)
+        - and yes i am aware it probably has to do with the z-buffer but i am NOT implementing that in this homework :mending_heart:
 - Added Hero card class
     - can take actions and has specific attributes
 - Added generalized n-gon mesh generation (using n=16 for circle)
@@ -48,7 +50,7 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 
 - Some name changes and clean-up
 - Started implementing a bunch of meshes (i am in physical pain)
-- Started improving the general game structure (Scene -> Game -> Players -> Cards)
+- Started improving the general game structure (Scene -> Game -> Player -> Card)
     - "abstract" class `Scene` is used to pass `Game` to other objects without creating cyclical dependencies
 
 ## Day 5
@@ -58,3 +60,27 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 - Implemented custom shaders to allow for alpha
     - annoyingly I cannot get rid of some assets such as `plane50.obj` or any of the framework shaders since they are hardcoded into the base class (`SimpleScene`), but they are technically completely unused
 - Mostly everything other than actual gameplay finshished
+
+## Day 6
+
+- Heavily upgraded the gameplay functionalities
+    - expanded dice, cards, players, and the base game class
+    - improved relations/communication between objects
+        - `Game` controls `Player`s, which hold `Dice` and `Card`s, which see the `Scene`
+- Started implementing turn flow
+- Started creating cards
+- Added a ton of objects rendering relative to other objects
+    - with text specifically (as mentioned on *Day 3*) I also found that it uses (`RenderText`) a different coordinate system than the meshes (`RenderMesh2D`), so an ugly conversion is needed when drawing text based on a card
+
+## Day 7
+
+- Improved player visibility decisions
+- Added dice rolling animation :3
+
+## Day 8
+
+- It's time I finished this already...
+- Attempted to add more mesh ctors but settled on creating them inside the card instead
+- Created hero and card models
+- Added effects finally
+- At least my ~1.5 days of slacking since ""Day 7"" paid off with more productivity
