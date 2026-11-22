@@ -13,29 +13,35 @@ namespace m1 {
         struct Cost { value::Element elem; int amnt; };
         // hold attribs of card before creating actual object and mesh
         struct Format {
-            Format(std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE):
-            name(name), type(type), elem(elem), costOrHP(costOrHP) {}
+            Format(std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE,
+                value::Action act = value::Action::NOTHING, int value = 0, value::Element elem2 = value::Element::NONE):
+            name(name), elem(elem), costOrHP(costOrHP), type(type), act(act), value(value), elem2(elem2) {}
 
             std::string name;
-            value::CardState type;
             value::Element elem;
             int costOrHP;
+            value::CardState type;
+            value::Action act;
+            int value;
+            value::Element elem2;
         };
         // action that card will do upon being resolved
         struct Action {
-            value::Action act;
-            value::Element elem;
-            int value;
+            int pid;                // player that did this (for attacks)
+            int value;              // value/amount/power etc
+            value::Action act;      // type of action
+            value::Element elem;    // element (when applicable)
         };
 
         Card();
        ~Card();
-        Card(const std::string &name, value::CardState next, value::Element ecost, int icost, Scene *scene);
+        Card(const std::string &name, value::CardState next, Cost cost, Action action, Scene *scene);
 
         std::string      GetName();
         Cost             GetCost();
         value::CardState GetState();
         value::CardState GetNext();
+        Action           GetAction();
 
         void SetCoords(float x, float y);
         void NextState();
@@ -57,7 +63,9 @@ namespace m1 {
         
         std::string name;
         value::CardState state, next;
+        Action act;
         Cost cost;
+        int count;
         bool hasTimer, hasCounter, amSelected;
     };
 }

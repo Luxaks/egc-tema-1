@@ -66,46 +66,137 @@ void Game::Init() {
         Card::Format("Hu Tao", value::Element::PYRO,    10),
         Card::Format("Ganyu",  value::Element::CRYO,    10),
     };
+    // std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE,
+    // value::Action act = value::Action::NOTHING, int value, value::Element elem2
     cards = {
-        Card::Format("1", value::Element::NONE, 2, value::CardState::SUMMON),
-        Card::Format("2", value::Element::OMNI, 2, value::CardState::SUMMON),
-        Card::Format("3", value::Element::ANEMO, 2, value::CardState::SUMMON),
-        Card::Format("1", value::Element::GEO, 2, value::CardState::SUPPORT),
-        Card::Format("1", value::Element::ELECTRO, 2, value::CardState::SUPPORT),
-        Card::Format("4", value::Element::DENDRO, 2, value::CardState::SUPPORT),
-        Card::Format("4", value::Element::HYDRO, 2, value::CardState::SUPPORT),
-        Card::Format("2", value::Element::PYRO, 2, value::CardState::SUPPORT),
-        Card::Format("3", value::Element::CRYO, 2, value::CardState::SUPPORT),
+        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Draw 2 Anemo",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ANEMO),
+        Card::Format("Draw 2 Anemo",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ANEMO),
+        Card::Format("Draw 2 Geo",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::GEO),
+        Card::Format("Draw 2 Geo",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::GEO),
+        Card::Format("Draw 2 Electro", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ELECTRO),
+        Card::Format("Draw 2 Electro", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ELECTRO),
+        Card::Format("Draw 2 Dendro",  value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::DENDRO),
+        Card::Format("Draw 2 Dendro",  value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::DENDRO),
+        Card::Format("Draw 2 Hydro",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::HYDRO),
+        Card::Format("Draw 2 Hydro",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::HYDRO),
+        Card::Format("Draw 2 Pyro",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::PYRO),
+        Card::Format("Draw 2 Pyro",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::PYRO),
+        Card::Format("Draw 2 Cryo",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::CRYO),
+        Card::Format("Draw 2 Cryo",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::CRYO),
+        Card::Format("Draw 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Draw 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
+
+        Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
+        Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
+        Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
+        Card::Format("Draw 2 Cards", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
+        Card::Format("Draw 2 Cards", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
+        Card::Format("Draw 2 Cards", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
+        Card::Format("Draw 3 Cards", value::Element::OMNI, 3, value::CardState::EVENT, value::Action::DRAWC, 3),
+        Card::Format("Draw 3 Cards", value::Element::OMNI, 3, value::CardState::EVENT, value::Action::DRAWC, 3),
+
+        Card::Format("Deal 1 Anemo DMG",   value::Element::ANEMO,   1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::ANEMO),
+        Card::Format("Deal 1 Anemo DMG",   value::Element::ANEMO,   1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::ANEMO),
+        Card::Format("Deal 1 Geo DMG",     value::Element::GEO,     1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::GEO),
+        Card::Format("Deal 1 Geo DMG",     value::Element::GEO,     1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::GEO),
+        Card::Format("Deal 1 Electro DMG", value::Element::ELECTRO, 1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::ELECTRO),
+        Card::Format("Deal 1 Electro DMG", value::Element::ELECTRO, 1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::ELECTRO),
+        Card::Format("Deal 1 Dendro DMG",  value::Element::DENDRO,  1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::DENDRO),
+        Card::Format("Deal 1 Dendro DMG",  value::Element::DENDRO,  1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::DENDRO),
+        Card::Format("Deal 1 Hydro DMG",   value::Element::HYDRO,   1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::HYDRO),
+        Card::Format("Deal 1 Hydro DMG",   value::Element::HYDRO,   1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::HYDRO),
+        Card::Format("Deal 1 Pyro DMG",    value::Element::PYRO,    1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::PYRO),
+        Card::Format("Deal 1 Pyro DMG",    value::Element::PYRO,    1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::PYRO),
+        Card::Format("Deal 1 Cryo DMG",    value::Element::CRYO,    1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::CRYO),
+        Card::Format("Deal 1 Cryo DMG",    value::Element::CRYO,    1, value::CardState::EVENT, value::Action::ATTACK, 1, value::Element::CRYO),
+
+        Card::Format("Heal 1 HP", value::Element::OMNI, 0, value::CardState::EVENT, value::Action::HEAL, 1),
+        Card::Format("Heal 1 HP", value::Element::OMNI, 0, value::CardState::EVENT, value::Action::HEAL, 1),
+        Card::Format("Heal 1 HP", value::Element::OMNI, 1, value::CardState::EVENT, value::Action::HEAL, 1),
+        Card::Format("Heal 1 HP", value::Element::OMNI, 1, value::CardState::EVENT, value::Action::HEAL, 1),
+        Card::Format("Heal 1 HP", value::Element::OMNI, 1, value::CardState::EVENT, value::Action::HEAL, 1),
+        Card::Format("Heal 2 HP", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::HEAL, 2),
+        Card::Format("Heal 2 HP", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::HEAL, 2),
+        Card::Format("Heal 2 HP", value::Element::NONE, 2, value::CardState::EVENT, value::Action::HEAL, 2),
+
+        Card::Format("Bandana",    value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::HEAL, 1),
+        Card::Format("Circlet",    value::Element::NONE, 2, value::CardState::EQUIP, value::Action::HEAL, 1),
+        Card::Format("Ocean Clam", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::HEAL, 2),
+        Card::Format("Torrent",    value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::HEAL, 3),
+
+        Card::Format("Crown",  value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::ATTACK, 1),
+        Card::Format("Tassel", value::Element::NONE, 2, value::CardState::EQUIP, value::Action::ATTACK, 1),
+        Card::Format("Flower", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::ATTACK, 2),
+        Card::Format("Finale", value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::ATTACK, 3),
+        Card::Format("Swift Ring",     value::Element::ANEMO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::ANEMO),
+        Card::Format("Binding Ring",   value::Element::GEO,     2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::GEO),
+        Card::Format("Brilliant Ring", value::Element::ELECTRO, 2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::ELECTRO),
+        Card::Format("Blossom Ring",   value::Element::DENDRO,  2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::DENDRO),
+        Card::Format("Pure Ring",      value::Element::HYDRO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::HYDRO),
+        Card::Format("Flaming Ring",   value::Element::PYRO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::PYRO),
+        Card::Format("Hoarfrost Ring", value::Element::CRYO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::CRYO),
+
+        Card::Format("Shadow",     value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::DRAWC, 1),
+        Card::Format("Greataxe",   value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWC, 1),
+        Card::Format("Fruit",      value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::DRAWC, 2),
+        Card::Format("Quickblade", value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::DRAWC, 3),
+
+        Card::Format("Visage",   value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::DRAWD, 1),
+        Card::Format("Prayer",   value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWD, 1),
+        Card::Format("Blizzard", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::DRAWD, 2),
+        Card::Format("Memory",   value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::DRAWD, 3),
     };
     
     state = value::GameState::TITLE;
+
+    test = mesh::CreateLobed(24, value::Layer::BOARD, 1.7, 3.2, 5, 6, glm::vec3(0x9d/255.0, 0xd2/255.0, 0xff/255.0), false);
 }
 
 // also add decks
 void Game::InitPlayers() {
-    int a, b, c;
+    int a, b, c, i, k;
+    vector<bool> seen1(cards.size()), seen2(cards.size());
 
     a = rand() % 7; b = a; c = a;
     while (b == a) b = rand() % 7;
     while (c == a || c == b) c = rand() % 7;
+    i = 0;
 
+    // this method is potentially slow, but ensures unique cards (i.e. can't get deck full of a single card)
+    // (but some repeats are allowed, therefore the cards are repeated inside the initial vector)
     deckP1.push_back(heroes[a]);
     deckP1.push_back(heroes[b]);
-    deckP1.push_back(heroes[1]);
-    for (int i = 0; i < 30; i++)
-        deckP1.push_back(cards[i % 9]);
+    deckP1.push_back(heroes[c]);
+    while (i < 30) {
+        k = rand() % cards.size();
+        if (!seen1[k]) {
+            i++;
+            seen1[k] = true;
+            deckP1.push_back(cards[k]);
+        }
+    }
 
     p1 = new Player(1, deckP1, this);
 
     a = rand() % 7; b = a; c = a;
     while (b == a) b = rand() % 7;
     while (c == a || c == b) c = rand() % 7;
+    i = 0;
 
     deckP2.push_back(heroes[a]);
     deckP2.push_back(heroes[b]);
     deckP2.push_back(heroes[c]);
-    for (int i = 0; i < 30; i++)
-        deckP2.push_back(cards[i % 9]);
+    while (i < 30) {
+        k = rand() % cards.size();
+        if (!seen1[k]) {
+            i++;
+            seen1[k] = true;
+            deckP2.push_back(cards[k]);
+        }
+    }
 
     p2 = new Player(2, deckP2, this);
 
@@ -140,6 +231,7 @@ void Game::FrameStart() {
 void Game::Update(float deltaTimeSeconds) {
     switch (state) {
     case value::GameState::TITLE: {
+        GRenderMesh(test, transform::Translate(200,200) * transform::Scale(50,50));
         GRenderText(
             Fonts::MERMAID, "G",
             620, 250, 8,

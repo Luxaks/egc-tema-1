@@ -13,26 +13,28 @@ Card::Card() {
     rs  = 50;
     opq = 0;
 
-    base    = mesh::CreatePoly(4, pos.z, glm::vec3(0xb8/255.0, 0xb8/255.0, 0xb8/255.0), true);
+    base    = mesh::CreatePoly(4, pos.z, glm::vec3(0xa3/255.0, 0x95/255.0, 0x7c/255.0), true);
     timer   = mesh::CreateHourglass(pos.z + 0.1, glm::vec3(0x94/255.0, 0x79/255.0, 0x5e/255.0), true);
     counter = mesh::CreatePoly(12,  pos.z + 0.1, glm::vec3(0x84/255.0, 0xb9/255.0, 0xc6/255.0), true);
     tborder = mesh::CreateHourglass(pos.z + 0.2, glm::vec3(0x5b/255.0, 0x50/255.0, 0x43/255.0), false);
     cborder = mesh::CreatePoly(12,  pos.z + 0.2, glm::vec3(0x49/255.0, 0x71/255.0, 0x7d/255.0), false);
 }
 
-Card::Card(const string &name, value::CardState next, value::Element ecost, int icost, Scene *scene): Card() {
+Card::Card(const string &name, value::CardState next, Cost cost, Action action, Scene *scene): Card() {
     this->name  = name;
     this->next  = next;
+    this->cost  = cost;
+    this->act   = action;
     this->scene = scene;
 
-    cost.elem = ecost;
-    cost.amnt = icost;
+    hasTimer = hasCounter = amSelected = false;
 
-    hasTimer   = ecost < value::Element::DENDRO;
-    hasCounter = ecost > value::Element::ELECTRO;
-    amSelected = false;
+    if (next == value::CardState::SUMMON) {
+        hasTimer = true;
+        count    = 2;
+    }
 
-    hcost = new Dice(cost.elem, scene);
+    hcost = new Dice(value::Element::NONE, scene);
     hcost->SetSize(15);
 
     switch (next) {
@@ -45,6 +47,15 @@ Card::Card(const string &name, value::CardState next, value::Element ecost, int 
     case value::CardState::EQUIP:
         mesh = mesh::CreatePoly(3, pos.z + 0.1, glm::vec3(0,1,0), true);
         break;
+    case value::CardState::EVENT:
+        switch (action.act) {
+        case value::Action::ATTACK:
+            mesh = nullptr;
+            break;
+        default:
+            mesh = nullptr;
+            break;
+        }
     default:
         mesh = nullptr;
         break;
@@ -53,10 +64,11 @@ Card::Card(const string &name, value::CardState next, value::Element ecost, int 
 
 Card::~Card() { printf("card died\n"); }
 
-string           Card::GetName()  { return  name; }
-Card::Cost       Card::GetCost()  { return  cost; }
-value::CardState Card::GetState() { return state; }
-value::CardState Card::GetNext()  { return  next; }
+string           Card::GetName()   { return  name; }
+Card::Cost       Card::GetCost()   { return  cost; }
+value::CardState Card::GetState()  { return state; }
+value::CardState Card::GetNext()   { return  next; }
+Card::Action     Card::GetAction() { return   act; }
 
 void Card::SetCoords(float x, float y) {
     pos.x = x;
@@ -68,6 +80,7 @@ void Card::SetCoords(float x, float y) {
 void Card::NextState() {
     swap(state, next);
 }
+
 
 void Card::Update(float deltaTime) {
     float cx = pos.x - rx * 0.75;

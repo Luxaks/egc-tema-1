@@ -24,6 +24,15 @@ Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
     dummyBorder = mesh::CreatePoly(4, value::Layer::BOARD, glm::vec3(0x87/255.0, 0x7b/255.0, 0x7c/255.0), false);
     dummySymbol = mesh::CreateNone(   value::Layer::BOARD);
 
+    button      = mesh::CreatePoly(16, value::Layer::BOARD, boardCol, true);
+    atkSymbol   = mesh::CreateLobed(24, value::Layer::BOARD + 0.1, 1.7, 3.2,  5, 6, value::eColors[value::Element::NONE], false);
+    skillSymbol = mesh::CreateLobed(24, value::Layer::BOARD + 0.1, 1.7, 3.2, 15, 6, value::eColors[value::Element::NONE], false);
+
+    atkCost   = new Dice(value::Element::NONE, scene);
+    skillCost = new Dice(value::Element::NONE, scene);
+    atkCost->SetSize(15);
+    skillCost->SetSize(15);
+
     // first 3 cards of deck are always heroes
     heroes[0] = new Hero(deck[0].name, deck[0].elem, deck[0].costOrHP, scene);
     heroes[1] = new Hero(deck[1].name, deck[1].elem, deck[1].costOrHP, scene);
@@ -32,6 +41,24 @@ Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
     // shuffle rest of deck to get playable cards
     auto rng = default_random_engine { Dice::Roll() };
     shuffle(deck.begin(), deck.end(), rng);
+
+    // PSEUDO -> get cost and ATTACK / SKILL
+    abilities[0] = new Card(
+        "Skill 0", value::CardState::PSEUDO, { heroes[0]->GetElem(), 3 },
+        { id, 0, value::Action::SKILL, value::Element::NONE }, scene
+    );
+    abilities[1] = new Card(
+        "Skill 1", value::CardState::PSEUDO, { heroes[1]->GetElem(), 3 },
+        { id, 0, value::Action::SKILL, value::Element::NONE }, scene
+    );
+    abilities[2] = new Card(
+        "Skill 2", value::CardState::PSEUDO, { heroes[2]->GetElem(), 3 },
+        { id, 0, value::Action::SKILL, value::Element::NONE }, scene
+    );
+    abilities[3] = new Card(
+        "Attack", value::CardState::PSEUDO, { value::Element::NONE, 2 },
+        { id, 0, value::Action::ATTACK, value::Element::NONE }, scene
+    );
 }
 
 void Player::StartTurn(int first, int nCards, bool baseVisible) {
@@ -51,6 +78,7 @@ void Player::NextTurn() {
     if (!myTurn) diceTrayState = 4;
 }
 
+// mayube unused
 void Player::NextHero() {
     if (heroes[selectHero + 1]->GetHP()) {
         heroes[selectHero]->NextState();
@@ -65,7 +93,10 @@ void Player::Draw(int n) {
             break;
         Card::Format newCard = deck.back();
         deck.pop_back();
-        hand.push_back(new Card(newCard.name, newCard.type, newCard.elem, newCard.costOrHP, scene));
+        hand.push_back(new Card(
+            newCard.name, newCard.type, { newCard.elem, newCard.costOrHP },
+            { id, newCard.value, newCard.act, newCard.elem2 }, scene
+        ));
     }
 
     // sadly we have to sort for every draw
@@ -149,7 +180,7 @@ void Player::RemoveDice() {
 
 void Player::PlayCard() {
     selectCard->NextState();
-    bool ok = false;
+    bool ok = false; Card::Action a;
 
     switch(selectCard->GetState()) {
     case value::CardState::SUPPORT:
@@ -160,6 +191,27 @@ void Player::PlayCard() {
         break;
     case value::CardState::EQUIP:
         ok = heroes[selectHero]->Equip(selectCard);
+        break;
+    case value::CardState::EVENT:
+        a = selectCard->GetAction(); ok = true;
+        printf("%d %d %d %d\n", a.pid, a.act, a.value, a.elem);
+        break;
+    case value::CardState::PSEUDO:
+        a = selectCard->GetAction();
+        if (a.act == value::Action::GATHER) {
+            int prev = selectHero - 1; if (prev < 0) prev = 2;
+            int succ = selectHero + 1; if (succ > 2) succ = 0;
+            if (heroes[prev]->GetName() == selectCard->GetName()) {
+                selectHero = prev;
+                ok = true;
+                scene->NextTurn();
+            }
+            if (heroes[succ]->GetName() == selectCard->GetName()) {
+                selectHero = succ;
+                ok = true;
+                scene->NextTurn();
+            }
+        }
         break;
     default:
         printf("oh noes!\n");
@@ -284,6 +336,26 @@ void Player::UpdateBoard(float bySelf, float byPlay) {
       * transform::Scale(160, 130)
       * transform::Rotate(RADIANS(45))
     );
+
+    if (visible) {
+        scene->GRenderMesh(button,
+            transform::Translate(1210, bySelf)
+          * transform::Scale(40,40)
+        );
+        scene->GRenderMesh(skillSymbol,
+            transform::Translate(1210, bySelf)
+          * transform::Scale(20,20)
+        );
+        
+        scene->GRenderMesh(button,
+            transform::Translate(1210, bySelf + 100)
+          * transform::Scale(40,40)
+        );
+        scene->GRenderMesh(atkSymbol,
+            transform::Translate(1210, bySelf + 100)
+          * transform::Scale(15,15)
+        );
+    }
 }
 
 void Player::UpdateCards(float bySelf, float byPlay, float deltaTime) {
@@ -302,10 +374,23 @@ void Player::UpdateCards(float bySelf, float byPlay, float deltaTime) {
         );
 
     k = 0; // dicePosDiv = 180/3 = 60
-    if (visible) for (Dice* &d : dice) {
-        d->SetCoords(diceTrayX - 30 + (k%2) * 60, 7.67 * bySelf - (k/2) * 50);
-        d->Update(deltaTime);
-        k++;
+    if (visible) {
+        for (Dice* &d : dice) {
+            d->SetCoords(diceTrayX - 30 + (k%2) * 60, 7.67 * bySelf - (k/2) * 50);
+            d->Update(deltaTime);
+            k++;
+        }
+        atkCost->SetCoords(1195, bySelf + 60);
+        atkCost->Update(deltaTime);
+        atkCost->SetCoords(1225, bySelf + 60);
+        atkCost->Update(deltaTime);
+
+        skillCost->SetCoords(1180, bySelf - 40);
+        skillCost->Update(deltaTime);
+        skillCost->SetCoords(1210, bySelf - 40);
+        skillCost->Update(deltaTime);
+        skillCost->SetCoords(1240, bySelf - 40);
+        skillCost->Update(deltaTime);
     }
 
     k = 0;
@@ -338,6 +423,14 @@ void Player::Update(float deltaTime) {
     int k;
     float bySelf = visible ?  75 : 645;
     float byPlay = visible ? 260 : 460;
+
+    value::Element activeElem = heroes[selectHero]->GetElem();
+    if (skillCost->GetElem() != activeElem) {
+        skillCost->SetElem(activeElem);
+        for (VertexFormat &v : skillSymbol->vertices)
+            v.color = value::eColors[activeElem];
+        skillSymbol->InitFromData(skillSymbol->vertices, skillSymbol->indices);
+    }
 
     switch (diceTrayState) {
     case 1:
@@ -377,9 +470,10 @@ void Player::OnMousePress(float mouseX, float mouseY) {
 
     int k = 0;
     for (Hero* &h : heroes) {
-        if (h->OnMousePress(mouseX, mouseY) != nullptr) {
-            selectHero = k;
-            scene->NextTurn();
+        selectCard = h->OnMousePress(mouseX, mouseY);
+        if (selectCard != nullptr) {
+            if (k != selectHero) CheckCost();
+            selectCard = nullptr;
             break;
         }
         k++;

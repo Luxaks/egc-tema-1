@@ -22,6 +22,14 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
     state = value::CardState::INACTIVE;
     next  = value::CardState::ACTIVE;
 
+    infused = false; infuseCount = 0; atk = 2;
+    if (name == "Mona") {
+        atk = 1; infused = true;
+    }
+
+    hcost = new Dice(elem, scene);
+    hcost->SetSize(10);
+
     //  create meshes statically cause there is no need to make multiple copies
     // just make sure you dont overwrite them since that defeats the whole purpose
     if (!meshesCreated) {
@@ -98,6 +106,7 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
 }
 
 int Hero::GetHP() { return hp; }
+value::Element Hero::GetElem() { return elem; }
 
 bool Hero::Equip(Card* equip) {
     if (this->equip != nullptr)
@@ -105,6 +114,158 @@ bool Hero::Equip(Card* equip) {
 
     this->equip = equip;
     return true;
+}
+
+vector<Card::Action> Hero::Attack() {
+    vector<Card::Action> ret = {
+        { 0, atk, value::Action::ATTACK, infused ? elem : value::Element::NONE }
+    };
+
+    if (equip != nullptr)
+        ret.push_back(equip->GetAction());
+
+    // mona is perma infused, rest are skill based
+    if (name != "Mona") {
+        if (infused)          infuseCount--;
+        if (infuseCount == 0) infused = false;
+    }
+
+    return ret;
+}
+
+Card::Format Hero::Skill() {
+    if (name == "Venti")
+        return Card::Format(
+            "Stormzone", value::Element::NONE, 0, value::CardState::SUMMON,
+            value::Action::ATTACK, 2, value::Element::ANEMO
+        );
+
+    if (name == "Noelle") {
+        infused = true; infuseCount = 2;
+        return Card::Format(
+            "Breastplate", value::Element::NONE, 0, value::CardState::EVENT,
+            value::Action::SHIELD, 2
+        );
+    }
+
+    if (name == "Fischl")
+        return Card::Format(
+            "Oz", value::Element::NONE, 0, value::CardState::SUMMON,
+            value::Action::ATTACK, 1, value::Element::ELECTRO
+        );
+
+    if (name == "Collei")
+        return Card::Format(
+            "Floral Brush", value::Element::NONE, 0, value::CardState::EVENT,
+            value::Action::ATTACK, 3, value::Element::DENDRO
+        );
+
+    if (name == "Mona")
+        return Card::Format(
+            "Reflection", value::Element::NONE, 0, value::CardState::SUMMON,
+            value::Action::ATTACK, 2, value::Element::HYDRO
+        );
+
+    if (name == "Hu Tao") {
+        infused = true; infuseCount = 2;
+        // return Card::Format(
+        //     "Paramita Papilio", value::Element::NONE, 0, value::CardState::SUMMON,
+        //     value::Action::HEAL, 1, value::Element
+        // );
+    }
+
+    if (name == "Ganyu") {
+        infused = true; infuseCount = 2;
+        return Card::Format(
+            "Stormzone", value::Element::NONE, 0, value::CardState::SUMMON,
+            value::Action::HEAL, 1
+        );
+    }
+}
+
+void Hero::Damage(Card::Cost dmg) {
+    hp -= dmg.amnt;
+
+    if (dmg.amnt < 0) {
+        healed = true;
+        return;
+    }
+
+    if (applied == value::Element::NONE)
+        applied = dmg.elem;
+
+    else switch (dmg.elem) {
+    case value::Element::ANEMO:
+        printf("swirl\n");
+        break;
+    case value::Element::GEO:
+        hp--;
+        printf("shield\n");
+        break;
+    case value::Element::ELECTRO:
+        if (applied == value::Element::HYDRO || applied == value::Element::CRYO) {
+            hp--;
+            printf("pierce\n");
+        }
+        if (applied == value::Element::DENDRO || applied == value::Element::PYRO) {
+            hp -= 2;
+            printf("switch\n");
+        }
+        break;
+    case value::Element::DENDRO:
+        if (applied == value::Element::ELECTRO) {
+            hp -= 2;
+            printf("switch\n");
+        }
+        if (applied == value::Element::HYDRO)
+            printf("core\n");
+        if (applied == value::Element::PYRO)
+            hp--;
+        break;
+    case value::Element::HYDRO:
+        if (applied == value::Element::ELECTRO) {
+            hp--;
+            printf("pierce\n");
+        }
+        if (applied == value::Element::DENDRO)
+            printf("core\n");
+        if (applied == value::Element::PYRO)
+            hp -= 2;
+        if (applied == value::Element::CRYO)
+            printf("freeze\n");
+        break;
+    case value::Element::PYRO:
+        if (applied == value::Element::ELECTRO) {
+            hp -= 2;
+            printf("switch\n");
+        }
+        if (applied == value::Element::DENDRO)
+            hp--;
+        if (applied == value::Element::HYDRO)
+            hp -= 2;
+        if (applied == value::Element::CRYO)
+            hp -= 2;
+        break;
+    case value::Element::CRYO:
+        if (applied == value::Element::ELECTRO) {
+            hp--;
+            printf("pierce\n");
+        }
+        if (applied == value::Element::HYDRO)
+            printf("freeze\n");
+        if (applied == value::Element::PYRO)
+            hp -= 2;
+        break;
+    default:
+        printf ("whar\n");
+        break;
+    }
+
+    if (hp < 0) hp = 0;
+
+    // anemo and geo cannot be applied, also clear if dead
+    if (applied == value::Element::ANEMO || applied == value::Element::GEO || hp == 0)
+        applied = value::Element::NONE;
 }
 
 void Hero::RenderHero() {
@@ -214,6 +375,9 @@ void Hero::Update(float deltaTime) {
         baseResY * (meshResY - cy) / meshResY - 6,
     2, glm::vec3(1));
 
+    hcost->SetCoords(pos.x + pos.x - cx, pos.y + pos.y - cy);
+    hcost->Update(deltaTime);
+
     RenderHero();
 }
 
@@ -226,9 +390,12 @@ Card* Hero::OnMousePress(float mouseX, float mouseY) {
 
     if (px0 <= mouseX && mouseX <= px1
      && py0 <= mouseY && mouseY <= py1) {
-        ret = this;
+        ret = new Card(
+            name, value::CardState::PSEUDO, { elem, 1 },
+            { 0, 0, value::Action::GATHER, value::Element::NONE }, scene
+        );
         printf("%s\n", name.c_str());
-     }
+    }
 
     return ret;
 }

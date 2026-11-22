@@ -62,7 +62,6 @@ Mesh* mesh::CreateSemi(int n, float z, glm::vec3 color, bool fill) {
     return semi;
 }
 
-
 Mesh* mesh::CreateRounded(float z, glm::vec3 color, bool fill) {
     Mesh* round = new Mesh("rounded");
 
@@ -94,6 +93,38 @@ Mesh* mesh::CreateRounded(float z, glm::vec3 color, bool fill) {
 
     round->InitFromData(vertices, indices);
     return round;
+}
+
+Mesh* mesh::CreateLobed(int nRes, float z, float bClose, float cSpread, int nCount, int mSharp, glm::vec3 color, bool fill) {
+    Mesh* lob = new Mesh("lobed");
+    std::vector<VertexFormat> vertices;
+    std::vector<unsigned int> indices;
+
+    vertices.push_back(VertexFormat(glm::vec3(0,0,z), color));
+
+    for (int i = 0; i < nRes; i++)
+        vertices.push_back(VertexFormat(
+        glm::vec3(
+            (1 + bClose * sin(nCount * Theta(nRes,i)) / (cSpread + cos(mSharp * Theta(nRes,i)))) * cos(Theta(nRes,i)),
+            (1 + bClose * sin(nCount * Theta(nRes,i)) / (cSpread + cos(mSharp * Theta(nRes,i)))) * sin(Theta(nRes,i)),
+            z
+        ),
+        color
+    ));
+
+    if (!fill) {
+        lob->SetDrawMode(GL_LINE_LOOP);
+        for (int i = 1; i <= nRes; i++)
+            indices.push_back(i);
+    } else
+        for (int i = 1; i <= nRes; i++) {
+            indices.push_back(0);
+            indices.push_back(i);
+            indices.push_back(i+1);
+    }
+
+    lob->InitFromData(vertices, indices);
+    return lob;
 }
 
 Mesh* mesh::CreateHeart(float z, glm::vec3 color, bool fill) {

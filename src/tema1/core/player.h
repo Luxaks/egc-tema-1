@@ -46,10 +46,14 @@ namespace m1 {
         bool myTurn, visible, baseVisible, ended;
 
         Hero* heroes[3];                        // always have three chars
+        Card* abilities[4];                     // 1 attack, 3 skills
         std::vector<Card::Format> deck;         // hard limit of 30
         std::vector<Card*> hand;                // hard limit of 10
         std::vector<Card*> support, summon;     // hard limit of 4 each
         std::vector<Dice*> dice;                // hard limit of 12
+
+        Mesh *button, *atkSymbol, *skillSymbol;
+        Dice *atkCost, *skillCost;
         
         Card *selectCard;
         int   selectHero;

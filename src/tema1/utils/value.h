@@ -50,6 +50,8 @@ namespace value {
         INACTIVE,       // card is an inactive character
         ACTIVE,         // card is the active character
 
+        PSEUDO,         // for char attack and skill
+
         CS_LENGTH
     };
 
@@ -57,10 +59,13 @@ namespace value {
         NOTHING,        // do nothing
         ATTACK,         // attack opp's active char
         HEAL,           // heal my active char
+        SHIELD,         // shield active char
         DRAWC,          // draw cards
         DRAWD,          // roll dice
 
         GATHER,         // or something like that to manip counters (like gathering dice)
+
+        SKILL,          // for char skill
 
         ACT_LENGTH
     };

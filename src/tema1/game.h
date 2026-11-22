@@ -42,7 +42,7 @@ namespace m1 {
         const float rollSeconds = 0.6;
 
         Mesh *squareButton, *squareBorder, *circleButton, *circleBorder;
-        Mesh *sparkle, *shadow, *logo, *boardLine;
+        Mesh *sparkle, *shadow, *logo, *boardLine, *test;
 
         Dice* dummyDice[8];
         std::array<glm::vec2, 8> diceDirs;
