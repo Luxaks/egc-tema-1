@@ -69,25 +69,18 @@ void Game::Init() {
     // std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE,
     // value::Action act = value::Action::NOTHING, int value, value::Element elem2
     cards = {
-        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
-        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
-        Card::Format("Draw 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
-        Card::Format("Draw 2 Anemo",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ANEMO),
-        Card::Format("Draw 2 Anemo",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ANEMO),
-        Card::Format("Draw 2 Geo",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::GEO),
-        Card::Format("Draw 2 Geo",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::GEO),
-        Card::Format("Draw 2 Electro", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ELECTRO),
-        Card::Format("Draw 2 Electro", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ELECTRO),
-        Card::Format("Draw 2 Dendro",  value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::DENDRO),
-        Card::Format("Draw 2 Dendro",  value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::DENDRO),
-        Card::Format("Draw 2 Hydro",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::HYDRO),
-        Card::Format("Draw 2 Hydro",   value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::HYDRO),
-        Card::Format("Draw 2 Pyro",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::PYRO),
-        Card::Format("Draw 2 Pyro",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::PYRO),
-        Card::Format("Draw 2 Cryo",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::CRYO),
-        Card::Format("Draw 2 Cryo",    value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::CRYO),
-        Card::Format("Draw 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
-        Card::Format("Draw 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Roll 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Roll 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Roll 2 Any",     value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWD, 2),
+        Card::Format("Roll 2 Anemo",   value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ANEMO),
+        Card::Format("Roll 2 Geo",     value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::GEO),
+        Card::Format("Roll 2 Electro", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::ELECTRO),
+        Card::Format("Roll 2 Dendro",  value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::DENDRO),
+        Card::Format("Roll 2 Hydro",   value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::HYDRO),
+        Card::Format("Roll 2 Pyro",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::PYRO),
+        Card::Format("Roll 2 Cryo",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::CRYO),
+        Card::Format("Roll 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Roll 2 Omni",    value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWD, 2, value::Element::OMNI),
 
         Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
         Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
@@ -165,11 +158,12 @@ void Game::InitPlayers() {
     while (c == a || c == b) c = rand() % 7;
     i = 0;
 
-    // this method is potentially slow, but ensures unique cards (i.e. can't get deck full of a single card)
-    // (but some repeats are allowed, therefore the cards are repeated inside the initial vector)
     deckP1.push_back(heroes[a]);
     deckP1.push_back(heroes[b]);
     deckP1.push_back(heroes[c]);
+
+    // this method is potentially slow, but ensures unique cards (i.e. can't get deck full of a single card)
+    // (but some repeats are allowed, therefore the cards are repeated inside the initial vector)
     while (i < 30) {
         k = rand() % cards.size();
         if (!seen1[k]) {
@@ -189,11 +183,12 @@ void Game::InitPlayers() {
     deckP2.push_back(heroes[a]);
     deckP2.push_back(heroes[b]);
     deckP2.push_back(heroes[c]);
+
     while (i < 30) {
         k = rand() % cards.size();
-        if (!seen1[k]) {
+        if (!seen2[k]) {
             i++;
-            seen1[k] = true;
+            seen2[k] = true;
             deckP2.push_back(cards[k]);
         }
     }
@@ -212,6 +207,7 @@ void Game::StartTurn() {
     nc = 2;
 
     state = value::GameState::ROLL;
+    state = value::GameState::TURN;
     timePassed = 0;
     for (int i = 0; i < 8; i++) {
         dummyDice[i]->SetCoords(diceDirs[i].x, diceDirs[i].y);

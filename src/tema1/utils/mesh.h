@@ -23,6 +23,7 @@ namespace mesh {
     Mesh* CreateLobed(int nRes, float z, float bClose, float cSpread, int nCount, int mSharp, glm::vec3 color, bool fill);
     Mesh* CreateHeart(float z, glm::vec3 color, bool fill);
     Mesh* CreateHourglass(float z, glm::vec3 color, bool fill);
+    Mesh* CreateCross(float z, glm::vec3 color, bool fill);
 
     Mesh* CreateElement(value::Element elem, float z);
 

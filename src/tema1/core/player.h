@@ -19,8 +19,10 @@ namespace m1 {
         void NextHero();
         void Draw(int n);
         void Signal();
+        void Damage(Card::Cost dmg);
 
         value::Element GetValueOfDieForFlavour(int i);
+        bool StillAlive();
 
         void Update(float deltaTime);
         void OnMousePress(float mouseX, float mouseY);

@@ -183,6 +183,37 @@ Mesh* mesh::CreateHourglass(float z, glm::vec3 color, bool fill) {
     return hglass;
 }
 
+Mesh* mesh::CreateCross(float z, glm::vec3 color, bool fill) {
+    Mesh* cross = new Mesh("cross");
+
+    std::vector<VertexFormat> vertices = {
+        VertexFormat(glm::vec3( 1.00, -0.25, z), color),
+        VertexFormat(glm::vec3( 1.00,  0.25, z), color),
+        VertexFormat(glm::vec3( 0.25,  0.25, z), color),
+        VertexFormat(glm::vec3( 0.25,  1.00, z), color),
+        VertexFormat(glm::vec3(-0.25,  1.00, z), color),
+        VertexFormat(glm::vec3(-0.25,  0.25, z), color),
+        
+        VertexFormat(glm::vec3(-1.00,  0.25, z), color),
+        VertexFormat(glm::vec3(-1.00, -0.25, z), color),
+        VertexFormat(glm::vec3(-0.25, -0.25, z), color),
+        VertexFormat(glm::vec3(-0.25, -1.00, z), color),
+        VertexFormat(glm::vec3( 0.25, -1.00, z), color),
+        VertexFormat(glm::vec3( 0.25, -0.25, z), color),
+    };
+
+    std::vector<unsigned int> indices;
+
+    if (!fill) {
+        cross->SetDrawMode(GL_LINE_LOOP);
+        indices = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+    } else
+        indices = { 0, 1, 6, 0, 6, 7, 3, 4, 9, 3, 9, 10 };
+
+    cross->InitFromData(vertices, indices);
+    return cross;
+}
+
 Mesh *mesh::CreateElement(value::Element elem, float z) {
     switch (elem) {
     case value::Element::ANEMO:

@@ -34,7 +34,7 @@ Card::Card(const string &name, value::CardState next, Cost cost, Action action, 
         count    = 2;
     }
 
-    hcost = new Dice(value::Element::NONE, scene);
+    hcost = new Dice(cost.elem, scene);
     hcost->SetSize(15);
 
     switch (next) {
@@ -80,7 +80,6 @@ void Card::SetCoords(float x, float y) {
 void Card::NextState() {
     swap(state, next);
 }
-
 
 void Card::Update(float deltaTime) {
     float cx = pos.x - rx * 0.75;

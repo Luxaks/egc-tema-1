@@ -4,7 +4,7 @@ using namespace std;
 using namespace m1;
 
 bool Hero::meshesCreated = false;
-Mesh *Hero::heart, *Hero::frozen, *Hero::shield, *Hero::heroFace;
+Mesh *Hero::heart, *Hero::ovrShield, *Hero::ovrFrozen, *Hero::ovrDead, *Hero::ovrX, *Hero::heroFace;
 Mesh *Hero::gyHair, *Hero::gyHorn, *Hero::gyBody, *Hero::gyDress;
 Mesh *Hero::nlHairF, *Hero::nlHairB, *Hero::nlBody, *Hero::nlDress, *Hero::nlChest, *Hero::nlHat;
 Mesh *Hero::clHair, *Hero::clBody, *Hero::clDetail, *Hero::clScarf;
@@ -12,6 +12,7 @@ Mesh *Hero::fsHairF, *Hero::fsHairB, *Hero::fsBody, *Hero::fsBow;
 Mesh *Hero::vtHat, *Hero::vtHair, *Hero::vtBraid, *Hero::vtBody, *Hero::vtVest, *Hero::vtShirt;
 Mesh *Hero::mnHatBase, *Hero::mnHatPoint, *Hero::mnBraid, *Hero::mnBody, *Hero::mnStar;
 Mesh *Hero::htHat, *Hero::htBraid, *Hero::htCrest, *Hero::htFlower, *Hero::htBody;
+Mesh *Hero::elements[value::Element::NONE];
 
 Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): Card() {
     this->name  = name;
@@ -22,7 +23,11 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
     state = value::CardState::INACTIVE;
     next  = value::CardState::ACTIVE;
 
-    infused = false; infuseCount = 0; atk = 2;
+    applied = value::Element::NONE;
+    attacked = healed = infused = reacted = frozen = false;
+    shieldCount = 0;
+
+    infuseCount = 0; atk = 2;
     if (name == "Mona") {
         atk = 1; infused = true;
     }
@@ -35,10 +40,16 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
     if (!meshesCreated) {
         meshesCreated = true;
 
-        heart    = mesh::CreateHeart(pos.z + 0.1, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
-        frozen   = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
-        shield   = mesh::CreatePoly(6, pos.z + 0.9, glm::vec3(0xfe/255.0, 0xfe/255.0, 0xca/255.0), true);
+        heart    = mesh::CreateHeart(pos.z + 0.95, glm::vec3(0x96/255.0, 0x32/255.0, 0x54/255.0), true);
         heroFace = mesh::CreatePoly(16, pos.z + 0.2, glm::vec3(0xff/255.0, 0xed/255.0, 0xc5/255.0), true);
+        
+        ovrShield = mesh::CreatePoly(6, pos.z + 0.9, glm::vec3(0xfe/255.0, 0xfe/255.0, 0xca/255.0), true);
+        ovrFrozen = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
+        ovrDead   = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x66/255.0, 0x66/255.0, 0x66/255.0), true);
+        ovrX      = mesh::CreateCross(pos.z + 0.91,  glm::vec3(0xa6/255.0, 0x44/255.0, 0x40/255.0), true);
+
+        for (int e = value::Element::ANEMO; e < value::Element::NONE; e++)
+            elements[e] = mesh::CreateElement(value::asElem(e), pos.z + 0.2);
 
         {   // GANYU
             gyBody  = mesh::CreatePoly(4, pos.z + 0.2,  glm::vec3(0x6d/255.0, 0x51/255.0, 0x5a/255.0), true);
@@ -108,6 +119,12 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
 int Hero::GetHP() { return hp; }
 value::Element Hero::GetElem() { return elem; }
 
+void Hero::SetCoords(float x, float y) {
+    pos.x = x;
+    pos.y = y;
+    if (attacked) y0 = pos.y;
+};
+
 bool Hero::Equip(Card* equip) {
     if (this->equip != nullptr)
         return false;
@@ -168,10 +185,10 @@ Card::Format Hero::Skill() {
 
     if (name == "Hu Tao") {
         infused = true; infuseCount = 2;
-        // return Card::Format(
-        //     "Paramita Papilio", value::Element::NONE, 0, value::CardState::SUMMON,
-        //     value::Action::HEAL, 1, value::Element
-        // );
+        return Card::Format(
+            "Paramita Papilio", value::Element::NONE, 0, value::CardState::EVENT,
+            value::Action::ATTACK, 2, value::Element::PYRO
+        );
     }
 
     if (name == "Ganyu") {
@@ -183,8 +200,29 @@ Card::Format Hero::Skill() {
     }
 }
 
+void Hero::Heal(int hp) {
+    this->hp   += hp;
+    healed      = true;
+    timePassedH = 0;
+}
+
 void Hero::Damage(Card::Cost dmg) {
+    if (shieldCount > 0) dmg.amnt--;
+    shieldCount--;
+
+    // if you blocked all damage, dont do anything
+    // (not a reaction per se, but use the mechanism to display this)
+    if (dmg.amnt <= 0) {
+        reacted     = true;
+        reactionTxt = "Blocked";
+        reactionCol = value::eColors[value::Element::GEO];
+        timePassedR = 0;
+        return;
+    }
+
     hp -= dmg.amnt;
+    attacked = true;
+    timePassedA = 0;
 
     if (dmg.amnt < 0) {
         healed = true;
@@ -196,72 +234,116 @@ void Hero::Damage(Card::Cost dmg) {
 
     else switch (dmg.elem) {
     case value::Element::ANEMO:
-        printf("swirl\n");
+        reacted     = true;
+        reactionTxt = "Swirl";
         break;
     case value::Element::GEO:
         hp--;
-        printf("shield\n");
+        reacted     = true;
+        reactionTxt = "Crystallize";
         break;
     case value::Element::ELECTRO:
         if (applied == value::Element::HYDRO || applied == value::Element::CRYO) {
             hp--;
-            printf("pierce\n");
+            reacted     = true;
+            reactionTxt = applied == value::Element::HYDRO ? "Electro-Charged" : "Superconduct";
         }
         if (applied == value::Element::DENDRO || applied == value::Element::PYRO) {
             hp -= 2;
-            printf("switch\n");
+            reacted     = true;
+            reactionTxt = applied == value::Element::DENDRO ? "Quicken" : "Overloaded";
         }
         break;
     case value::Element::DENDRO:
         if (applied == value::Element::ELECTRO) {
             hp -= 2;
-            printf("switch\n");
+            reacted     = true;
+            reactionTxt = "Quicken";
         }
-        if (applied == value::Element::HYDRO)
-            printf("core\n");
-        if (applied == value::Element::PYRO)
+        if (applied == value::Element::HYDRO) {
+            reacted     = true;
+            reactionTxt = "Bloom";
+        }
+        if (applied == value::Element::PYRO) {
             hp--;
+            reacted     = true;
+            reactionTxt = "Burning";
+        }
         break;
     case value::Element::HYDRO:
         if (applied == value::Element::ELECTRO) {
             hp--;
-            printf("pierce\n");
+            reacted     = true;
+            reactionTxt = "Electro-Charged";
         }
-        if (applied == value::Element::DENDRO)
-            printf("core\n");
-        if (applied == value::Element::PYRO)
+        if (applied == value::Element::DENDRO) {
+            reacted     = true;
+            reactionTxt = "Bloom";
+        }
+        if (applied == value::Element::PYRO) {
             hp -= 2;
-        if (applied == value::Element::CRYO)
-            printf("freeze\n");
+            reacted     = true;
+            reactionTxt = "Vaporize";
+        }
+        if (applied == value::Element::CRYO) {
+            reacted     = true;
+            reactionTxt = "Frozen";
+        }
         break;
     case value::Element::PYRO:
         if (applied == value::Element::ELECTRO) {
             hp -= 2;
-            printf("switch\n");
+            reacted     = true;
+            reactionTxt = "Overloaded";
         }
-        if (applied == value::Element::DENDRO)
+        if (applied == value::Element::DENDRO) {
             hp--;
-        if (applied == value::Element::HYDRO)
+            reacted     = true;
+            reactionTxt = "Burning";
+        }
+        if (applied == value::Element::HYDRO) {
             hp -= 2;
-        if (applied == value::Element::CRYO)
+            reacted     = true;
+            reactionTxt = "Vaporize";
+        }
+        if (applied == value::Element::CRYO) {
             hp -= 2;
+            reacted     = true;
+            reactionTxt = "Melt";
+        }
         break;
     case value::Element::CRYO:
         if (applied == value::Element::ELECTRO) {
             hp--;
-            printf("pierce\n");
+            reacted     = true;
+            reactionTxt = "Superconduct";
         }
-        if (applied == value::Element::HYDRO)
-            printf("freeze\n");
-        if (applied == value::Element::PYRO)
+        if (applied == value::Element::HYDRO) {
+            reacted     = true;
+            reactionTxt = "Frozen";
+        }
+        if (applied == value::Element::PYRO) {
             hp -= 2;
+            reacted     = true;
+            reactionTxt = "Melt";
+        }
         break;
     default:
-        printf ("whar\n");
+        printf("whar\n");
         break;
     }
 
-    if (hp < 0) hp = 0;
+    if (hp < 0) {
+        hp = 0;
+        frozen = false;
+    }
+
+    // clear status and set up reaction text
+    if (reacted) {
+        applied     = value::Element::NONE;
+        reactionCol = value::eColors[dmg.elem];
+        timePassedR = 0;
+    }
 
     // anemo and geo cannot be applied, also clear if dead
     if (applied == value::Element::ANEMO || applied == value::Element::GEO || hp == 0)
@@ -359,6 +441,13 @@ void Hero::RenderHero() {
 }
 
 void Hero::Update(float deltaTime) {
+    if (attacked) {
+        pos.y = y0;
+        timePassedA += deltaTime;
+        pos.y += 40 * exp( -pow(5 * (timePassedA - 0.3), 4) );
+        if (timePassedA >= 0.6) attacked = false;
+    }
+
     float cx = pos.x - rx * 0.75;
     float cy = pos.y + ry * 0.65 + 5;
 
@@ -378,7 +467,46 @@ void Hero::Update(float deltaTime) {
     hcost->SetCoords(pos.x + pos.x - cx, pos.y + pos.y - cy);
     hcost->Update(deltaTime);
 
+    if (applied != value::Element::NONE)
+        scene->GRenderMesh(elements[applied],
+            transform::Translate(pos.x, pos.y + 70)
+          * transform::Scale(10,10)
+        );
+    if (reacted) {
+        timePassedR += deltaTime;
+        if (timePassedR >= 0.6) reacted = false;
+        scene->GRenderText(Fonts::WENHEI, reactionTxt,
+            baseResX * (pos.x + cx) / 2 / meshResX,
+            baseResY * pos.y / meshResY - 80 - timePassedR * 100,
+        2, reactionCol);
+    }
+
     RenderHero();
+
+    if (frozen) scene->GRenderMesh(ovrFrozen,
+        transform::Translate(pos.x, pos.y)
+      * transform::Scale(rx + 0.1, ry + 0.1)
+      * transform::Rotate(RADIANS(45))
+    , 0, 0.7);
+
+    if (shieldCount > 0) scene->GRenderMesh(ovrShield,
+        transform::Translate(pos.x, pos.y)
+      * transform::Scale(55, 70)
+      * transform::Rotate(RADIANS(90))
+    , 0, 0.7);
+
+    if (hp == 0) {
+        scene->GRenderMesh(ovrDead,
+            transform::Translate(pos.x, pos.y)
+           * transform::Scale(rx + 0.1, ry + 0.1)
+           * transform::Rotate(RADIANS(45))
+        , 0, 0.7);
+        scene->GRenderMesh(ovrX,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(20,20)
+          * transform::Rotate(RADIANS(45))
+        );
+    }
 }
 
 Card* Hero::OnMousePress(float mouseX, float mouseY) {

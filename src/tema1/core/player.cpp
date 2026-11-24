@@ -37,10 +37,11 @@ Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
     heroes[0] = new Hero(deck[0].name, deck[0].elem, deck[0].costOrHP, scene);
     heroes[1] = new Hero(deck[1].name, deck[1].elem, deck[1].costOrHP, scene);
     heroes[2] = new Hero(deck[2].name, deck[2].elem, deck[2].costOrHP, scene);
-    deck.erase(deck.begin() + 0, deck.begin() + 3);
+    this->deck.erase(this->deck.begin() + 0, this->deck.begin() + 3);
     // shuffle rest of deck to get playable cards
-    auto rng = default_random_engine { Dice::Roll() };
-    shuffle(deck.begin(), deck.end(), rng);
+    // (actually we shuffle it in game already)
+    // auto rng = default_random_engine { Dice::Roll() };
+    // shuffle(deck.begin(), deck.end(), rng);
 
     // PSEUDO -> get cost and ATTACK / SKILL
     abilities[0] = new Card(
@@ -78,13 +79,22 @@ void Player::NextTurn() {
     if (!myTurn) diceTrayState = 4;
 }
 
-// mayube unused
+bool Player::StillAlive() {
+    return heroes[0]->GetHP() && heroes[1]->GetHP() && heroes[2]->GetHP();
+}
+
 void Player::NextHero() {
     if (heroes[selectHero + 1]->GetHP()) {
         heroes[selectHero]->NextState();
         selectHero = (selectHero + 1) % 3;
         heroes[selectHero]->NextState();
     }
+}
+
+void Player::Damage(Card::Cost dmg) {
+    heroes[selectHero]->Damage(dmg);
+    if (heroes[selectHero]->GetHP() == 0)
+        NextHero();
 }
 
 void Player::Draw(int n) {
@@ -194,24 +204,52 @@ void Player::PlayCard() {
         break;
     case value::CardState::EVENT:
         a = selectCard->GetAction(); ok = true;
-        printf("%d %d %d %d\n", a.pid, a.act, a.value, a.elem);
+        switch (a.act) {
+        case value::Action::ATTACK:
+            printf("attack\n");
+            break;
+        case value::Action::HEAL:
+            printf("heal\n");
+            break;
+        case value::Action::SHIELD:
+            printf("shield\n");
+            break;
+        case value::Action::DRAWC:
+            printf("draw cards\n");
+            break;
+        case value::Action::DRAWD:
+            printf("reroll\n");
+            break;
+        default:
+            printf("oh noes!\n");
+            break;
+        }
         break;
     case value::CardState::PSEUDO:
         a = selectCard->GetAction();
+        // switch char
         if (a.act == value::Action::GATHER) {
             int prev = selectHero - 1; if (prev < 0) prev = 2;
             int succ = selectHero + 1; if (succ > 2) succ = 0;
-            if (heroes[prev]->GetName() == selectCard->GetName()) {
+            if (heroes[prev]->GetName() == selectCard->GetName())
                 selectHero = prev;
-                ok = true;
-                scene->NextTurn();
-            }
-            if (heroes[succ]->GetName() == selectCard->GetName()) {
+            if (heroes[succ]->GetName() == selectCard->GetName())
                 selectHero = succ;
-                ok = true;
-                scene->NextTurn();
-            }
         }
+        // attack opponent
+        if (a.act == value::Action::ATTACK) {
+            printf("i attack\n");
+        }
+        // use ur skill
+        if (a.act == value::Action::SKILL) {
+            printf("i skill\n");
+        }
+        // specifically for pseudo cards, switch them back so they can be "played" again
+        // (attack / use skill / switch to a char more than once)
+        selectCard->NextState();
+        // then finish action and pass turn
+        scene->NextTurn();
+        ok = true;
         break;
     default:
         printf("oh noes!\n");
@@ -221,11 +259,12 @@ void Player::PlayCard() {
 
     if (ok) {
         RemoveDice(); int k = 0;
+        // its safe to always do this since pseudo cards will simply not be found
         for (Card* &c : hand) if (c == selectCard) {
             hand.erase(hand.begin() + k);
             break;
         } else k++;
-    }
+    } else selectCard->NextState();     // in case it fails, i.e. no room to play
 }
 
 bool Player::AddCard(Card* card, std::vector<Card*> &group) {
@@ -463,9 +502,15 @@ void Player::Update(float deltaTime) {
 void Player::OnMousePress(float mouseX, float mouseY) {
     if (!visible || !myTurn) return;
 
+    float bySelf = visible ?  75 : 645;
+    float dx  = mouseX * meshResX - 1210.0;
+    float dyA = mouseY * meshResY - bySelf - 100;
+    float dyS = mouseY * meshResY - bySelf;
+    dx *= dx; dyA *= dyA; dyS *= dyS;
+
     for (Card* &c : hand) {
         selectCard = c->OnMousePress(mouseX, mouseY);
-        if (selectCard != nullptr) break;
+        if (selectCard != nullptr) return;
     }
 
     int k = 0;
@@ -474,7 +519,7 @@ void Player::OnMousePress(float mouseX, float mouseY) {
         if (selectCard != nullptr) {
             if (k != selectHero) CheckCost();
             selectCard = nullptr;
-            break;
+            return;
         }
         k++;
     }
@@ -482,7 +527,22 @@ void Player::OnMousePress(float mouseX, float mouseY) {
     if (!rolling)
     for (Dice* &d : dice) {
         if (CountDice(d->OnMousePress(mouseX, mouseY)))
-            break;
+            return;
+    }
+
+    if (dx + dyA <= 1600) {
+        // printf("attack\n");
+        selectCard = abilities[3];
+        CheckCost();
+        selectCard = nullptr;
+        return;
+    }
+    if (dx + dyS <= 1600) {
+        // printf("skill %d\n", selectHero);
+        selectCard = abilities[selectHero];
+        CheckCost();
+        selectCard = nullptr;
+        return;
     }
 }
 

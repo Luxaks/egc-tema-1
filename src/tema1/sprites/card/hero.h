@@ -9,11 +9,13 @@ namespace m1 {
 
         int GetHP();
         value::Element GetElem();
+        void SetCoords(float x, float y) override;
 
         bool Equip(Card* equip);
-        std::vector<Card::Action> Attack();     // behaves like regular cards
+        std::vector<Card::Action> Attack();     // behaves like 2 regular card actions (my atk + equipment activation)
         Card::Format Skill();                   // has various effects (incl spawning)
-        void Damage(Card::Cost dmg);            // purely internal hp modification
+        void Damage(Card::Cost dmg);            // purely internal hp modifications
+        void Heal(int hp);
 
         void  Update(float deltaTime) override;
         Card* OnMousePress(float mouseX, float mouseY) override;
@@ -22,12 +24,14 @@ namespace m1 {
         void RenderHero();
 
     protected:
-        int hp, maxHp, atk, infuseCount;
+        int hp, maxHp, atk, infuseCount, shieldCount;
         value::Element elem, applied;
-        bool healed, reacted, infused;
+        bool attacked, healed, reacted, infused, frozen;
+        std::string reactionTxt; glm::vec3 reactionCol;
+        float timePassedA, timePassedH, timePassedR, y0;
         
         static bool meshesCreated;
-        static Mesh *heart, *frozen, *shield, *heroFace;
+        static Mesh *heart, *ovrShield, *ovrFrozen, *ovrDead, *ovrX, *heroFace;
         static Mesh *gyHair, *gyHorn, *gyBody, *gyDress;
         static Mesh *nlHairF, *nlHairB, *nlBody, *nlDress, *nlChest, *nlHat;
         static Mesh *clHair, *clBody, *clDetail, *clScarf;
@@ -35,6 +39,7 @@ namespace m1 {
         static Mesh *vtHat, *vtHair, *vtBraid, *vtBody, *vtVest, *vtShirt;
         static Mesh *mnHatBase, *mnHatPoint, *mnBraid, *mnBody, *mnStar;
         static Mesh *htHat, *htBraid, *htCrest, *htFlower, *htBody;
+        static Mesh *elements[value::Element::NONE];    // technically omni is unused
 
         Card* equip;
     };

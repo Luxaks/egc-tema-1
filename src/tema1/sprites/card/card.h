@@ -43,7 +43,7 @@ namespace m1 {
         value::CardState GetNext();
         Action           GetAction();
 
-        void SetCoords(float x, float y);
+        virtual void SetCoords(float x, float y);
         void NextState();
 
         virtual void  Update(float deltaTime);
