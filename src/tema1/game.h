@@ -19,6 +19,7 @@ namespace m1 {
         void Init() override;
 
         void NextTurn() override;
+        void EndTurn(int pid)  override;
 
     private:
         void InitPlayers();
@@ -38,10 +39,11 @@ namespace m1 {
 
     protected:
         value::GameState state;
-        int fp, nc; float timePassed; bool setDice[8];
+        int fp, nc; float timePassed; bool setDice[8], ended[2];
         const float rollSeconds = 0.6;
+        bool endedOnThisFrame; int winner;
 
-        Mesh *squareButton, *squareBorder, *circleButton, *circleBorder;
+        Mesh *squareButton, *squareBorder, *circleButton, *circleBorder, *endBanner;
         Mesh *sparkle, *shadow, *logo, *boardLine, *test;
 
         Dice* dummyDice[8];

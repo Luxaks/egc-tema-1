@@ -506,7 +506,10 @@ void Player::OnMousePress(float mouseX, float mouseY) {
     float dx  = mouseX * meshResX - 1210.0;
     float dyA = mouseY * meshResY - bySelf - 100;
     float dyS = mouseY * meshResY - bySelf;
+    float dxB = mouseX * meshResX - 70.0;
+    float dyB = mouseY * meshResY - meshResY / 2.0;
     dx *= dx; dyA *= dyA; dyS *= dyS;
+    dxB *= dxB; dyB *= dyB;
 
     for (Card* &c : hand) {
         selectCard = c->OnMousePress(mouseX, mouseY);
@@ -543,6 +546,12 @@ void Player::OnMousePress(float mouseX, float mouseY) {
         CheckCost();
         selectCard = nullptr;
         return;
+    }
+
+    if (dxB + dyB <= 1600) {
+        printf("ended %d\n", id);
+        scene->NextTurn();
+        scene->EndTurn(id);
     }
 }
 

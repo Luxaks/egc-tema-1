@@ -33,6 +33,10 @@ Card::Card(const string &name, value::CardState next, Cost cost, Action action, 
         hasTimer = true;
         count    = 2;
     }
+    if (next == value::CardState::SUPPORT) {
+        hasCounter = true;
+        count      = 3;
+    }
 
     hcost = new Dice(cost.elem, scene);
     hcost->SetSize(15);

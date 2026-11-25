@@ -224,12 +224,14 @@ void Hero::Damage(Card::Cost dmg) {
     attacked = true;
     timePassedA = 0;
 
-    if (dmg.amnt < 0) {
-        healed = true;
-        return;
+    if (frozen && (dmg.elem == value::Element::NONE || dmg.elem == value::Element::PYRO)) {
+        hp--;
+        reacted     = true;
+        frozen      = false;
+        reactionTxt = "Broken";
     }
 
-    if (applied == value::Element::NONE)
+    else if (applied == value::Element::NONE)
         applied = dmg.elem;
 
     else switch (dmg.elem) {
@@ -287,6 +289,7 @@ void Hero::Damage(Card::Cost dmg) {
         }
         if (applied == value::Element::CRYO) {
             reacted     = true;
+            frozen      = true;
             reactionTxt = "Frozen";
         }
         break;
@@ -320,6 +323,7 @@ void Hero::Damage(Card::Cost dmg) {
         }
         if (applied == value::Element::HYDRO) {
             reacted     = true;
+            frozen      = true;
             reactionTxt = "Frozen";
         }
         if (applied == value::Element::PYRO) {
@@ -341,6 +345,7 @@ void Hero::Damage(Card::Cost dmg) {
     // clear status and set up reaction text
     if (reacted) {
         applied     = value::Element::NONE;
+        if (dmg.elem == value::Element::NONE) dmg.elem = value::Element::OMNI;
         reactionCol = value::eColors[dmg.elem];
         timePassedR = 0;
     }
@@ -444,7 +449,7 @@ void Hero::Update(float deltaTime) {
     if (attacked) {
         pos.y = y0;
         timePassedA += deltaTime;
-        pos.y += 40 * exp( -pow(5 * (timePassedA - 0.3), 4) );
+        pos.y += 40 * exp( -pow(8 * (timePassedA - 0.2), 4) );
         if (timePassedA >= 0.6) attacked = false;
     }
 
@@ -477,7 +482,7 @@ void Hero::Update(float deltaTime) {
         if (timePassedR >= 0.6) reacted = false;
         scene->GRenderText(Fonts::WENHEI, reactionTxt,
             baseResX * (pos.x + cx) / 2 / meshResX,
-            baseResY * pos.y / meshResY - 80 - timePassedR * 100,
+            baseResY * y0 / meshResY - 80 - timePassedR * 100,
         2, reactionCol);
     }
 

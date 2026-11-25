@@ -16,6 +16,7 @@ namespace m1 {
 
         void Init() override;
         virtual void NextTurn();
+        virtual void EndTurn(int pid);
 
         void GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth = 0.0, float alpha = 1.0);
         void GRenderText(Fonts fontID, std::string text, GLfloat x, GLfloat y, GLfloat scale, glm::vec3 color = glm::vec3(1.0f), bool above = true);

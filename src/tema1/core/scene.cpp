@@ -31,6 +31,10 @@ void Scene::NextTurn() {
     printf("nothing lol\n");
 }
 
+void Scene::EndTurn(int pid) {
+    printf("nothing again\n");
+}
+
 void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth, float alpha) {
     if (!mesh) return;
 

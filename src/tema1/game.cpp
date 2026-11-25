@@ -12,8 +12,8 @@ void Game::Init() {
     squareBorder = mesh::CreateRounded( value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
     circleButton = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(0xed/255.0, 0xe4/255.0, 0xd0/255.0), true);
     circleBorder = mesh::CreatePoly(12, value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
+    endBanner    = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0x26/255.0, 0x26/255.0, 0x96/255.0), true);
 
-    
     sparkle = mesh::CreateEnergy(value::Layer::BOARD);
     shadow  = mesh::CreatePoly(4, value::Layer::ELEMENT, glm::vec3(0.3, 0.3, 0.3), true);
     
@@ -52,9 +52,6 @@ void Game::Init() {
         glm::vec2(meshResX * 0.3, meshResY * 0.58),
         glm::vec2(meshResX * 0.4, meshResY * 0.58),
     }};
-    
-    // on the first turn: first player is p1, draw 5 cards
-    fp = 1; nc = 5;
 
     // decks will pick from these
     heroes = {
@@ -86,7 +83,7 @@ void Game::Init() {
         Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
         Card::Format("Draw 1 Card",  value::Element::OMNI, 1, value::CardState::EVENT, value::Action::DRAWC, 1),
         Card::Format("Draw 2 Cards", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
-        Card::Format("Draw 2 Cards", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
+        Card::Format("Draw 2 Cards", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
         Card::Format("Draw 2 Cards", value::Element::NONE, 2, value::CardState::EVENT, value::Action::DRAWC, 2),
         Card::Format("Draw 3 Cards", value::Element::OMNI, 3, value::CardState::EVENT, value::Action::DRAWC, 3),
         Card::Format("Draw 3 Cards", value::Element::OMNI, 3, value::CardState::EVENT, value::Action::DRAWC, 3),
@@ -136,11 +133,35 @@ void Game::Init() {
         Card::Format("Greataxe",   value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWC, 1),
         Card::Format("Fruit",      value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::DRAWC, 2),
         Card::Format("Quickblade", value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::DRAWC, 3),
+        Card::Format("Visage",     value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::DRAWD, 1),
+        Card::Format("Prayer",     value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWD, 1),
+        Card::Format("Blizzard",   value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::DRAWD, 2),
+        Card::Format("Memory",     value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::DRAWD, 3),
+    
+        Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
+        Card::Format("Shiny Sapphire", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 1, value::Element::OMNI),
+        Card::Format("Lustrous Lapis", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2, value::Element::OMNI),
+        Card::Format("Greedy Pot",     value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2, value::Element::OMNI),
+        Card::Format("Hoggish Pot",    value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 3, value::Element::OMNI),
+        Card::Format("Rapacious Pot",  value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 4, value::Element::OMNI),
 
-        Card::Format("Visage",   value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::DRAWD, 1),
-        Card::Format("Prayer",   value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWD, 1),
-        Card::Format("Blizzard", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::DRAWD, 2),
-        Card::Format("Memory",   value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::DRAWD, 3),
+        Card::Format("Shrine", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+        Card::Format("Shrine", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+        Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+        Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+        Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+
+        Card::Format("Taroumaru", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::ATTACK, 2),
+        Card::Format("Taroumaru", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::ATTACK, 2),
+        Card::Format("Windy Peak",        value::Element::ANEMO,   2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::ANEMO),
+        Card::Format("Trembling Gorge",   value::Element::GEO,     2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::GEO),
+        Card::Format("Thundering Valley", value::Element::ELECTRO, 2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::ELECTRO),
+        Card::Format("Overgrown Jungle",  value::Element::DENDRO,  2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::DENDRO),
+        Card::Format("Misty Shore",       value::Element::HYDRO,   2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::HYDRO),
+        Card::Format("Blazing Desert",    value::Element::PYRO,    2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::PYRO),
+        Card::Format("Frigid Tundra",     value::Element::CRYO,    2, value::CardState::SUPPORT, value::Action::ATTACK, 1, value::Element::CRYO),
     };
     
     state = value::GameState::TITLE;
@@ -173,7 +194,11 @@ void Game::InitPlayers() {
         }
     }
 
+    // for (Card::Format &c : deckP1)
+    //     printf("%s\n", c.name.c_str());
+
     p1 = new Player(1, deckP1, this);
+    // printf("1 %p\n", (void*)p1);
 
     a = rand() % 7; b = a; c = a;
     while (b == a) b = rand() % 7;
@@ -194,7 +219,10 @@ void Game::InitPlayers() {
     }
 
     p2 = new Player(2, deckP2, this);
+    // printf("2 %p\n", (void*)p2);
 
+    // on the first turn: first player is p1, draw 5 cards
+    fp = 1; nc = 5;
     StartTurn();
 }
 
@@ -205,15 +233,33 @@ void Game::StartTurn() {
     p2->StartTurn(fp, nc, false);
     // draw 2 cards on subsequent turns
     nc = 2;
+    // playeres start as not ended
+    ended[0] = ended[1] = false;
+    fp = 0;
 
     state = value::GameState::ROLL;
-    state = value::GameState::TURN;
     timePassed = 0;
     for (int i = 0; i < 8; i++) {
         dummyDice[i]->SetCoords(diceDirs[i].x, diceDirs[i].y);
         dummyDice[i]->Signal();
         setDice[i] = true;
     }
+}
+
+void Game::NextTurn() {
+    if (ended[0] || ended[1]) {
+        printf("continue turn\n");
+        return;
+    }
+
+    p1->NextTurn();
+    p2->NextTurn();
+}
+
+void Game::EndTurn(int pid) {
+    if (fp == 0) fp = pid;
+    ended[pid-1] = true;
+    endedOnThisFrame = true;
 }
 
 void Game::FrameStart() {
@@ -225,6 +271,8 @@ void Game::FrameStart() {
 }
 
 void Game::Update(float deltaTimeSeconds) {
+    endedOnThisFrame = false;
+
     switch (state) {
     case value::GameState::TITLE: {
         GRenderMesh(test, transform::Translate(200,200) * transform::Scale(50,50));
@@ -308,8 +356,75 @@ void Game::Update(float deltaTimeSeconds) {
         }
         timePassed += deltaTimeSeconds;
         if (timePassed >= 3)
-            state = value::GameState::TURN;
+            state = value::GameState::ENDGAME;
         break;
+
+    case value::GameState::TURN:
+        if (ended[0] && ended[1]) {
+            state = value::GameState::RESOLVE;
+            timePassed = 0;
+        }
+        if (!p2->StillAlive()) {
+            winner = 1;
+            state = value::GameState::ENDGAME;
+        }
+        if (!p1->StillAlive()) {
+            winner = 2;
+            state = value::GameState::ENDGAME;
+        }
+        break;
+
+    case value::GameState::RESOLVE:
+        timePassed += deltaTimeSeconds;
+        if (!p2->StillAlive()) {
+            winner = 1;
+            state = value::GameState::ENDGAME;
+        }
+        if (!p1->StillAlive()) {
+            winner = 2;
+            state = value::GameState::ENDGAME;
+        }
+        // a bit of delay for next turn
+        if (timePassed >= 3)
+            StartTurn();
+        break;
+
+    case value::GameState::ENDGAME:
+        for (int k = 0; k < 2; k++) {
+            GRenderMesh(squareButton,
+                transform::Translate(meshResX * 0.5, meshResY * 0.5 - k * 120)
+              * transform::Scale(200, 35)
+              * transform::Rotate(RADIANS(45))
+            , value::Layer::ELEMENT);
+            GRenderMesh(squareBorder,
+                transform::Translate(meshResX * 0.5, meshResY * 0.5 - k * 120)
+              * transform::Scale(190, 30)
+              * transform::Rotate(RADIANS(45))
+            , value::Layer::ELEMENT + 0.1);
+        }
+        GRenderMesh(endBanner,
+            transform::Translate(meshResX * 0.5, meshResY * 0.7)
+              * transform::Scale(220, 35)
+              * transform::Rotate(RADIANS(45))
+        , value::Layer::ELEMENT);
+        GRenderText(
+            Fonts::MERMAID,
+            std::string("Player ") + std::to_string(winner) + std::string(" wins!"),
+            800, 300, 5,
+            glm::vec3(1)
+        );
+        GRenderText(
+            Fonts::WENHEI, "Rematch",
+            880, 525, 3,
+            glm::vec3(0x3e/255.0, 0x56/255.0, 0x68/255.0)
+        );
+        GRenderText(
+            Fonts::WENHEI, "Main menu",
+            860, 705, 3,
+            glm::vec3(0x3e/255.0, 0x56/255.0, 0x68/255.0)
+        );
+        break;
+
     default:
         break;
     }
@@ -327,10 +442,14 @@ void Game::Update(float deltaTimeSeconds) {
             transform::Translate(meshResX/2 + 80, meshResY/2)
           * transform::Scale(120, 2)
         );
+        GRenderMesh(circleButton,
+            transform::Translate(70, meshResY/2.0)
+          * transform::Scale(40,40)
+        );
     }
 
     // render stupid useless alpha value last
-    if (state == value::GameState::ROLL)
+    if (state == value::GameState::ROLL || state == value::GameState::ENDGAME)
         GRenderMesh(shadow,
             transform::Translate(meshResX / 2., meshResY / 2.)
           * transform::Scale(meshResX, meshResY)
@@ -351,13 +470,8 @@ void Game::Update(float deltaTimeSeconds) {
 
 void Game::FrameEnd() {}
 
-void Game::NextTurn() {
-    p1->NextTurn();
-    p2->NextTurn();
-}
-
 void Game::OnKeyPress(int key, int mods) {
-    // keybinds work only if L CTRL pressed
+    // dev keybinds work only if L CTRL pressed
     if (!(mods & 2)) return;
 
     // force pass turn
@@ -382,6 +496,7 @@ void Game::OnKeyRelease(int key, int mods) {
 void Game::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
     if (!IS_BIT_SET(button, GLFW_MOUSE_BUTTON_LEFT)) return;
     if (state == value::GameState::ROLL)             return;
+    if (state == value::GameState::RESOLVE)          return;
 
     // normalised mouse coords
     float mx = mouseX / res.x;
@@ -408,8 +523,7 @@ void Game::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
                 AIOpponent = false;
                 nextState  = true;
                 break;
-            // edit decks: unused
-            case 2:
+            case 2:     // edit decks: unused
                 state = value::GameState::CONFIG;
                 break;
             }
@@ -423,8 +537,33 @@ void Game::OnMouseBtnPress(int mouseX, int mouseY, int button, int mods) {
         return;
     }
 
-    p1->OnMousePress(mx, my);
-    p2->OnMousePress(mx, my);
+    if (state == value::GameState::ENDGAME) {
+         for (int k = 0; k < 2; k++) {
+            bool nextState = false;
+
+            // normalised button coords
+            float bx0 = (meshResX * 0.5 - 100) / meshResX;
+            float by0 = (meshResY * 0.5 - k * 120 - 17.5) / meshResY;
+            float bx1 = (meshResX * 0.5 + 100) / meshResX;
+            float by1 = (meshResY * 0.5 - k * 120 + 17.5) / meshResY;
+
+            if (bx0 <= mx && mx <= bx1
+             && by0 <= my && my <= by1)
+            switch (k) {
+            case 0:     // rematch
+                InitPlayers();  // AI remains set/unset like last game
+                break;
+            case 1:     // main menu
+                state = value::GameState::TITLE;
+                break;
+            }
+        }
+
+        return;
+    }
+
+    if (!endedOnThisFrame) p1->OnMousePress(mx, my);
+    if (!endedOnThisFrame) p2->OnMousePress(mx, my);
 }
 
 void Game::OnMouseMove(int mouseX, int mouseY, int deltaX, int deltaY) {
