@@ -84,15 +84,53 @@ bool Player::StillAlive() {
 }
 
 void Player::NextHero() {
-    if (heroes[selectHero + 1]->GetHP()) {
+    int prev = selectHero - 1; if (prev < 0) prev = 2;
+    int succ = selectHero + 1; if (succ > 2) succ = 0;
+
+    if (heroes[succ]->GetHP() != 0) {
         heroes[selectHero]->NextState();
-        selectHero = (selectHero + 1) % 3;
+        heroes[succ]->NextState();
+        selectHero = succ;
+    } else
+    if (heroes[prev]->GetHP() != 0) {
         heroes[selectHero]->NextState();
+        heroes[prev]->NextState();
+        selectHero = prev;
     }
 }
 
 void Player::Damage(Card::Cost dmg) {
-    heroes[selectHero]->Damage(dmg);
+    int prev = selectHero - 1; if (prev < 0) prev = 2;
+    int succ = selectHero + 1; if (succ > 2) succ = 0;
+
+    value::DmgResult res = heroes[selectHero]->Damage(dmg);
+
+    // btw reactions arent recursive
+    // so even if current attack causes an inactive hero to react,
+    // nothing will happen further (discard res of those dmg steps)
+    switch (res) {
+    case value::DmgResult:: RES_SWIRL:
+        heroes[prev]->Damage(Card::Cost{ dmg.elem, 1 });
+        heroes[succ]->Damage(Card::Cost{ dmg.elem, 1 });
+        break;
+    case value::DmgResult:: RES_CRYST:
+        printf("enemy get shield\n");
+        break;
+    case value::DmgResult:: RES_PIERCE:
+        heroes[prev]->Damage(Card::Cost{ value::Element::NONE, 1 });
+        heroes[succ]->Damage(Card::Cost{ value::Element::NONE, 1 });
+        break;
+    case value::DmgResult:: RES_SWITCH:
+        NextHero();
+        break;
+    case value::DmgResult:: RES_BLOOM:
+        printf("enemy spawn core\n");
+        break;
+    default:
+        printf("nothing to do probably\n");
+        break;
+    }
+
     if (heroes[selectHero]->GetHP() == 0)
         NextHero();
 }
@@ -103,10 +141,7 @@ void Player::Draw(int n) {
             break;
         Card::Format newCard = deck.back();
         deck.pop_back();
-        hand.push_back(new Card(
-            newCard.name, newCard.type, { newCard.elem, newCard.costOrHP },
-            { id, newCard.value, newCard.act, newCard.elem2 }, scene
-        ));
+        hand.push_back(new Card(newCard, scene));
     }
 
     // sadly we have to sort for every draw
@@ -189,8 +224,12 @@ void Player::RemoveDice() {
 }
 
 void Player::PlayCard() {
+    Card::Action a;
+    vector<Card::Action> selectAttack;
+    Card *nextSelect = nullptr;
+    bool ok = false;
+
     selectCard->NextState();
-    bool ok = false; Card::Action a;
 
     switch(selectCard->GetState()) {
     case value::CardState::SUPPORT:
@@ -209,10 +248,10 @@ void Player::PlayCard() {
             printf("attack\n");
             break;
         case value::Action::HEAL:
-            printf("heal\n");
+            heroes[selectHero]->Heal(a.value);
             break;
         case value::Action::SHIELD:
-            printf("shield\n");
+            heroes[selectHero]->Shield(a.value);
             break;
         case value::Action::DRAWC:
             printf("draw cards\n");
@@ -238,11 +277,12 @@ void Player::PlayCard() {
         }
         // attack opponent
         if (a.act == value::Action::ATTACK) {
-            printf("i attack\n");
+            selectAttack = heroes[selectHero]->Attack();
         }
         // use ur skill
         if (a.act == value::Action::SKILL) {
-            printf("i skill\n");
+            Card::Format selectSkill = heroes[selectHero]->Skill();
+            nextSelect = new Card(selectSkill, scene);
         }
         // specifically for pseudo cards, switch them back so they can be "played" again
         // (attack / use skill / switch to a char more than once)
@@ -265,6 +305,38 @@ void Player::PlayCard() {
             break;
         } else k++;
     } else selectCard->NextState();     // in case it fails, i.e. no room to play
+
+    // skills -> actually activate the effect
+    // CheckCost can be skipped since the skill is "free"
+    // (...and am now realising i could have passed the skill directly into the button, but whatever)
+    if (nextSelect != nullptr) {
+        selectCard = nextSelect;
+        PlayCard();
+    }
+
+    // attacks -> resolve attack effects
+    // (first is the actual attack, second is the equipment effect if applicable)
+    for (Card::Action &a : selectAttack)
+    switch (a.act) {
+    case value::Action::ATTACK:
+        printf("attack opp %d\n", a.value);
+        break;
+    case value::Action::HEAL:
+        heroes[selectHero]->Heal(a.value);
+        break;
+    case value::Action::SHIELD:
+        heroes[selectHero]->Shield(a.value);
+        break;
+    case value::Action::DRAWC:
+        Draw(a.value);
+        break;
+    case value::Action::DRAWD:
+        AddDice(a.value, a.elem);
+        break;
+    default:
+        printf("whar\n");
+        break;
+    }
 }
 
 bool Player::AddCard(Card* card, std::vector<Card*> &group) {

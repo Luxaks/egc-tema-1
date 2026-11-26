@@ -44,7 +44,7 @@ namespace m1 {
         bool endedOnThisFrame; int winner;
 
         Mesh *squareButton, *squareBorder, *circleButton, *circleBorder, *endBanner;
-        Mesh *sparkle, *shadow, *logo, *boardLine, *test;
+        Mesh *sparkle, *shadow, *logo, *boardLine, *endTurnHg, *endTurnSand;
 
         Dice* dummyDice[8];
         std::array<glm::vec2, 8> diceDirs;

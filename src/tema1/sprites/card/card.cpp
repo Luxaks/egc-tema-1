@@ -20,6 +20,8 @@ Card::Card() {
     cborder = mesh::CreatePoly(12,  pos.z + 0.2, glm::vec3(0x49/255.0, 0x71/255.0, 0x7d/255.0), false);
 }
 
+Card::Card(Format f, Scene *scene): Card(f.name, f.type, Cost{ f.elem, f.costOrHP }, Action{ 0, f.value, f.act, f.elem2 }, scene) {}
+
 Card::Card(const string &name, value::CardState next, Cost cost, Action action, Scene *scene): Card() {
     this->name  = name;
     this->next  = next;
@@ -60,6 +62,7 @@ Card::Card(const string &name, value::CardState next, Cost cost, Action action, 
             mesh = nullptr;
             break;
         }
+        break;
     default:
         mesh = nullptr;
         break;

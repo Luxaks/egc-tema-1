@@ -92,4 +92,15 @@ namespace value {
 
         GS_LENGTH
     };
+
+    enum DmgResult {
+        RES_NONE,       // attack has no other effect
+        RES_SWIRL,      // attack swirls (apply to other heroes)
+        RES_CRYST,      // attack crystallises (grant shield to enemy)
+        RES_PIERCE,     // attack pierces (dmg other heroes, but ignore elem)
+        RES_SWITCH,     // attack forces switch to next hero
+        RES_BLOOM,      // attack spawns a dendro core for the enemy
+
+        RES_LENGTH
+    };
 }

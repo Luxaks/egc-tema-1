@@ -11,11 +11,14 @@ namespace m1 {
         value::Element GetElem();
         void SetCoords(float x, float y) override;
 
-        bool Equip(Card* equip);
         std::vector<Card::Action> Attack();     // behaves like 2 regular card actions (my atk + equipment activation)
-        Card::Format Skill();                   // has various effects (incl spawning)
-        void Damage(Card::Cost dmg);            // purely internal hp modifications
-        void Heal(int hp);
+        Card::Format              Skill();      // has various effects (incl spawning)
+        bool                      Equip(Card* equip);
+
+        // internal modifications
+        value::DmgResult Damage(Card::Cost dmg);
+        void             Heal(int hp);
+        void             Shield(int sc);
 
         void  Update(float deltaTime) override;
         Card* OnMousePress(float mouseX, float mouseY) override;

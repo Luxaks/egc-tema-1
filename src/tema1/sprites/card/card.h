@@ -13,6 +13,7 @@ namespace m1 {
         struct Cost { value::Element elem; int amnt; };
         // hold attribs of card before creating actual object and mesh
         struct Format {
+            Format() {} // default *should* do nothing
             Format(std::string name, value::Element elem, int costOrHP, value::CardState type = value::CardState::ACTIVE,
                 value::Action act = value::Action::NOTHING, int value = 0, value::Element elem2 = value::Element::NONE):
             name(name), elem(elem), costOrHP(costOrHP), type(type), act(act), value(value), elem2(elem2) {}
@@ -36,6 +37,7 @@ namespace m1 {
         Card();
        ~Card();
         Card(const std::string &name, value::CardState next, Cost cost, Action action, Scene *scene);
+        Card(Format f, Scene *scene);
 
         std::string      GetName();
         Cost             GetCost();

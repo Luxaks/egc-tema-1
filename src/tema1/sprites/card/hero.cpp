@@ -22,6 +22,7 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
 
     state = value::CardState::INACTIVE;
     next  = value::CardState::ACTIVE;
+    equip = nullptr;
 
     applied = value::Element::NONE;
     attacked = healed = infused = reacted = frozen = false;
@@ -151,41 +152,43 @@ vector<Card::Action> Hero::Attack() {
 }
 
 Card::Format Hero::Skill() {
+    Card::Format ret;
+
     if (name == "Venti")
-        return Card::Format(
+        ret = Card::Format(
             "Stormzone", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::ATTACK, 2, value::Element::ANEMO
         );
 
     if (name == "Noelle") {
         infused = true; infuseCount = 2;
-        return Card::Format(
+        ret = Card::Format(
             "Breastplate", value::Element::NONE, 0, value::CardState::EVENT,
             value::Action::SHIELD, 2
         );
     }
 
     if (name == "Fischl")
-        return Card::Format(
+        ret = Card::Format(
             "Oz", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::ATTACK, 1, value::Element::ELECTRO
         );
 
     if (name == "Collei")
-        return Card::Format(
+        ret = Card::Format(
             "Floral Brush", value::Element::NONE, 0, value::CardState::EVENT,
             value::Action::ATTACK, 3, value::Element::DENDRO
         );
 
     if (name == "Mona")
-        return Card::Format(
+        ret = Card::Format(
             "Reflection", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::ATTACK, 2, value::Element::HYDRO
         );
 
     if (name == "Hu Tao") {
         infused = true; infuseCount = 2;
-        return Card::Format(
+        ret = Card::Format(
             "Paramita Papilio", value::Element::NONE, 0, value::CardState::EVENT,
             value::Action::ATTACK, 2, value::Element::PYRO
         );
@@ -193,11 +196,13 @@ Card::Format Hero::Skill() {
 
     if (name == "Ganyu") {
         infused = true; infuseCount = 2;
-        return Card::Format(
+        ret = Card::Format(
             "Stormzone", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::HEAL, 1
         );
     }
+
+    return ret;
 }
 
 void Hero::Heal(int hp) {
@@ -206,7 +211,13 @@ void Hero::Heal(int hp) {
     timePassedH = 0;
 }
 
-void Hero::Damage(Card::Cost dmg) {
+void Hero::Shield(int sc) {
+    shieldCount += sc;
+}
+
+value::DmgResult Hero::Damage(Card::Cost dmg) {
+    value::DmgResult res = value::DmgResult::RES_NONE;
+
     if (shieldCount > 0) dmg.amnt--;
     shieldCount--;
 
@@ -217,43 +228,55 @@ void Hero::Damage(Card::Cost dmg) {
         reactionTxt = "Blocked";
         reactionCol = value::eColors[value::Element::GEO];
         timePassedR = 0;
-        return;
+        return res;
     }
 
     hp -= dmg.amnt;
     attacked = true;
     timePassedA = 0;
 
-    if (frozen && (dmg.elem == value::Element::NONE || dmg.elem == value::Element::PYRO)) {
-        hp--;
-        reacted     = true;
-        frozen      = false;
-        reactionTxt = "Broken";
+    // when frozen:
+    if (frozen) {
+    // receiving phys or pyro = unfrozen, at the cost of one extra tick of dmg
+        if (dmg.elem == value::Element::NONE || dmg.elem == value::Element::PYRO) {
+            hp--;
+            reacted     = true;
+            frozen      = false;
+            reactionTxt = "Break";
+        }
+    // otherwise just receive the dmg *without* applying the new elem
+    // (frozen is its own kind of "application")
     }
 
+    // therefore, apply only when not frozen AND when nothing else applied
     else if (applied == value::Element::NONE)
         applied = dmg.elem;
 
+    // if something *is* applied, try to react
     else switch (dmg.elem) {
     case value::Element::ANEMO:
         reacted     = true;
         reactionTxt = "Swirl";
+        res         = value::DmgResult::RES_SWIRL;
         break;
     case value::Element::GEO:
         hp--;
         reacted     = true;
         reactionTxt = "Crystallize";
+        res         = value::DmgResult::RES_CRYST;
         break;
     case value::Element::ELECTRO:
         if (applied == value::Element::HYDRO || applied == value::Element::CRYO) {
             hp--;
             reacted     = true;
             reactionTxt = applied == value::Element::HYDRO ? "Electro-Charged" : "Superconduct";
+            res         = value::DmgResult::RES_PIERCE;
         }
         if (applied == value::Element::DENDRO || applied == value::Element::PYRO) {
             hp -= 2;
             reacted     = true;
             reactionTxt = applied == value::Element::DENDRO ? "Quicken" : "Overloaded";
+            res         = value::DmgResult::RES_SWITCH;
         }
         break;
     case value::Element::DENDRO:
@@ -261,10 +284,12 @@ void Hero::Damage(Card::Cost dmg) {
             hp -= 2;
             reacted     = true;
             reactionTxt = "Quicken";
+            res         = value::DmgResult::RES_SWITCH;
         }
         if (applied == value::Element::HYDRO) {
             reacted     = true;
             reactionTxt = "Bloom";
+            res         = value::DmgResult::RES_BLOOM;
         }
         if (applied == value::Element::PYRO) {
             hp--;
@@ -277,10 +302,12 @@ void Hero::Damage(Card::Cost dmg) {
             hp--;
             reacted     = true;
             reactionTxt = "Electro-Charged";
+            res         = value::DmgResult::RES_PIERCE;
         }
         if (applied == value::Element::DENDRO) {
             reacted     = true;
             reactionTxt = "Bloom";
+            res         = value::DmgResult::RES_BLOOM;
         }
         if (applied == value::Element::PYRO) {
             hp -= 2;
@@ -298,6 +325,7 @@ void Hero::Damage(Card::Cost dmg) {
             hp -= 2;
             reacted     = true;
             reactionTxt = "Overloaded";
+            res         = value::DmgResult::RES_SWITCH;
         }
         if (applied == value::Element::DENDRO) {
             hp--;
@@ -320,6 +348,7 @@ void Hero::Damage(Card::Cost dmg) {
             hp--;
             reacted     = true;
             reactionTxt = "Superconduct";
+            res         = value::DmgResult::RES_PIERCE;
         }
         if (applied == value::Element::HYDRO) {
             reacted     = true;
@@ -337,6 +366,7 @@ void Hero::Damage(Card::Cost dmg) {
         break;
     }
 
+    // die: frozen is useless
     if (hp < 0) {
         hp = 0;
         frozen = false;
@@ -350,9 +380,11 @@ void Hero::Damage(Card::Cost dmg) {
         timePassedR = 0;
     }
 
-    // anemo and geo cannot be applied, also clear if dead
+    // clear if dead, or if element cannot be applied
     if (applied == value::Element::ANEMO || applied == value::Element::GEO || hp == 0)
         applied = value::Element::NONE;
+
+    return res;
 }
 
 void Hero::RenderHero() {

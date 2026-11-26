@@ -16,6 +16,9 @@ void Game::Init() {
 
     sparkle = mesh::CreateEnergy(value::Layer::BOARD);
     shadow  = mesh::CreatePoly(4, value::Layer::ELEMENT, glm::vec3(0.3, 0.3, 0.3), true);
+
+    endTurnHg   = mesh::CreateHourglass(value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
+    endTurnSand = mesh::CreatePoly(3,   value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), true);
     
     glm::vec3 boardCol = glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0);
     boardLine = mesh::CreatePoly(3, value::Layer::BOARD, boardCol, true);
@@ -112,6 +115,12 @@ void Game::Init() {
         Card::Format("Heal 2 HP", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::HEAL, 2),
         Card::Format("Heal 2 HP", value::Element::NONE, 2, value::CardState::EVENT, value::Action::HEAL, 2),
 
+        Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
+        Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
+
         Card::Format("Bandana",    value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::HEAL, 1),
         Card::Format("Circlet",    value::Element::NONE, 2, value::CardState::EQUIP, value::Action::HEAL, 1),
         Card::Format("Ocean Clam", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::HEAL, 2),
@@ -152,6 +161,8 @@ void Game::Init() {
         Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
         Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
         Card::Format("Inn", value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
+        Card::Format("Shelter", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::SHIELD, 2),
+        Card::Format("Shelter", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::SHIELD, 2),
 
         Card::Format("Taroumaru", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::ATTACK, 2),
         Card::Format("Taroumaru", value::Element::NONE, 3, value::CardState::SUPPORT, value::Action::ATTACK, 2),
@@ -166,7 +177,7 @@ void Game::Init() {
     
     state = value::GameState::TITLE;
 
-    test = mesh::CreateLobed(24, value::Layer::BOARD, 1.7, 3.2, 5, 6, glm::vec3(0x9d/255.0, 0xd2/255.0, 0xff/255.0), false);
+    // test = mesh::CreateLobed(24, value::Layer::BOARD, 1.7, 3.2, 5, 6, glm::vec3(0x9d/255.0, 0xd2/255.0, 0xff/255.0), false);
 }
 
 // also add decks
@@ -275,7 +286,7 @@ void Game::Update(float deltaTimeSeconds) {
 
     switch (state) {
     case value::GameState::TITLE: {
-        GRenderMesh(test, transform::Translate(200,200) * transform::Scale(50,50));
+        // GRenderMesh(test, transform::Translate(200,200) * transform::Scale(50,50));
         GRenderText(
             Fonts::MERMAID, "G",
             620, 250, 8,
@@ -356,7 +367,7 @@ void Game::Update(float deltaTimeSeconds) {
         }
         timePassed += deltaTimeSeconds;
         if (timePassed >= 3)
-            state = value::GameState::ENDGAME;
+            state = value::GameState::TURN;
         break;
 
     case value::GameState::TURN:
@@ -445,6 +456,19 @@ void Game::Update(float deltaTimeSeconds) {
         GRenderMesh(circleButton,
             transform::Translate(70, meshResY/2.0)
           * transform::Scale(40,40)
+        );
+        GRenderMesh(circleBorder,
+            transform::Translate(70, meshResY/2.0)
+          * transform::Scale(36,36)
+        );
+        GRenderMesh(endTurnHg,
+            transform::Translate(70, meshResY/2.0)
+          * transform::Scale(25,25)
+        );
+        GRenderMesh(endTurnSand,
+            transform::Translate(70, meshResY/2.0 - 12)
+          * transform::Scale(12,10)
+          * transform::Rotate(RADIANS(90))
         );
     }
 
