@@ -35,6 +35,14 @@ void Scene::EndTurn(int pid) {
     printf("nothing again\n");
 }
 
+void Scene::EnemySignal(int pid, value::DmgResult what) {
+    printf("you're not gonna believe it's nothing for a third time!!\n");
+}
+
+void Scene::EnemyAttack(int pid, value::CardCost dmg) {
+    printf("nothing!!!!\n");
+}
+
 void Scene::GRenderMesh(Mesh *mesh, const glm::mat3 &modelMatrix, float depth, float alpha) {
     if (!mesh) return;
 

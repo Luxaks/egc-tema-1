@@ -12,6 +12,7 @@ Mesh *Hero::fsHairF, *Hero::fsHairB, *Hero::fsBody, *Hero::fsBow;
 Mesh *Hero::vtHat, *Hero::vtHair, *Hero::vtBraid, *Hero::vtBody, *Hero::vtVest, *Hero::vtShirt;
 Mesh *Hero::mnHatBase, *Hero::mnHatPoint, *Hero::mnBraid, *Hero::mnBody, *Hero::mnStar;
 Mesh *Hero::htHat, *Hero::htBraid, *Hero::htCrest, *Hero::htFlower, *Hero::htBody;
+Mesh *Hero::eqAtk, *Hero::eqHeal, *Hero::eqDraw, *Hero::eqRoll;
 Mesh *Hero::elements[value::Element::NONE];
 
 Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): Card() {
@@ -48,6 +49,11 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
         ovrFrozen = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x5f/255.0, 0xa4/255.0, 0xd5/255.0), true);
         ovrDead   = mesh::CreateRounded(pos.z + 0.9, glm::vec3(0x66/255.0, 0x66/255.0, 0x66/255.0), true);
         ovrX      = mesh::CreateCross(pos.z + 0.91,  glm::vec3(0xa6/255.0, 0x44/255.0, 0x40/255.0), true);
+
+        eqAtk  = mesh::CreatePoly(3, pos.z + 0.1, value::eColors[value::Element::NONE], true);
+        eqHeal = mesh::CreateCross(  pos.z + 0.1, value::eColors[value::Element::NONE], true);
+        eqDraw = mesh::CreatePoly(4, pos.z + 0.1, value::eColors[value::Element::NONE], true);
+        eqRoll = mesh::CreatePoly(6, pos.z + 0.1, value::eColors[value::Element::NONE], true);
 
         for (int e = value::Element::ANEMO; e < value::Element::NONE; e++)
             elements[e] = mesh::CreateElement(value::asElem(e), pos.z + 0.2);
@@ -123,7 +129,7 @@ value::Element Hero::GetElem() { return elem; }
 void Hero::SetCoords(float x, float y) {
     pos.x = x;
     pos.y = y;
-    if (attacked) y0 = pos.y;
+    y0 = pos.y;
 };
 
 bool Hero::Equip(Card* equip) {
@@ -148,6 +154,7 @@ vector<Card::Action> Hero::Attack() {
         if (infuseCount == 0) infused = false;
     }
 
+    attacked = true;
     return ret;
 }
 
@@ -215,7 +222,7 @@ void Hero::Shield(int sc) {
     shieldCount += sc;
 }
 
-value::DmgResult Hero::Damage(Card::Cost dmg) {
+value::DmgResult Hero::Damage(value::CardCost dmg) {
     value::DmgResult res = value::DmgResult::RES_NONE;
 
     if (shieldCount > 0) dmg.amnt--;
@@ -232,7 +239,6 @@ value::DmgResult Hero::Damage(Card::Cost dmg) {
     }
 
     hp -= dmg.amnt;
-    attacked = true;
     timePassedA = 0;
 
     // when frozen:
@@ -504,21 +510,39 @@ void Hero::Update(float deltaTime) {
     hcost->SetCoords(pos.x + pos.x - cx, pos.y + pos.y - cy);
     hcost->Update(deltaTime);
 
-    if (applied != value::Element::NONE)
-        scene->GRenderMesh(elements[applied],
-            transform::Translate(pos.x, pos.y + 70)
-          * transform::Scale(10,10)
-        );
-    if (reacted) {
-        timePassedR += deltaTime;
-        if (timePassedR >= 0.6) reacted = false;
-        scene->GRenderText(Fonts::WENHEI, reactionTxt,
-            baseResX * (pos.x + cx) / 2 / meshResX,
-            baseResY * y0 / meshResY - 80 - timePassedR * 100,
-        2, reactionCol);
-    }
+    if (applied != value::Element::NONE) scene->GRenderMesh(
+        elements[applied],
+        transform::Translate(pos.x, pos.y + 70)
+      * transform::Scale(10,10)
+    );
 
     RenderHero();
+
+    if (equip != nullptr) {
+        Mesh *eqSym; value::Action act = equip->GetAction().act;
+        switch (act) {
+        case value::Action::ATTACK:
+            eqSym = eqAtk;
+            break;
+        case value::Action::HEAL:
+            eqSym = eqHeal;
+            break;
+        case value::Action::DRAWC:
+            eqSym = eqDraw;
+            break;
+        case value::Action::DRAWD:
+            eqSym = eqRoll;
+            break;
+        default:
+            printf("whar\n");
+            break;
+        }
+        scene->GRenderMesh(eqSym,
+            transform::Translate(pos.x - rx * 0.45, pos.y - ry * 0.55)
+          * transform::Scale(10,10)
+          * transform::Rotate(RADIANS(act == value::Action::DRAWC ? 45 : 90))
+        );
+    }
 
     if (frozen) scene->GRenderMesh(ovrFrozen,
         transform::Translate(pos.x, pos.y)
@@ -535,14 +559,28 @@ void Hero::Update(float deltaTime) {
     if (hp == 0) {
         scene->GRenderMesh(ovrDead,
             transform::Translate(pos.x, pos.y)
-           * transform::Scale(rx + 0.1, ry + 0.1)
-           * transform::Rotate(RADIANS(45))
+          * transform::Scale(rx + 0.1, ry + 0.1)
+          * transform::Rotate(RADIANS(45))
         , 0, 0.7);
         scene->GRenderMesh(ovrX,
             transform::Translate(pos.x, pos.y)
           * transform::Scale(20,20)
           * transform::Rotate(RADIANS(45))
         );
+    }
+
+    if (reacted) {
+        timePassedR += deltaTime;
+        if (timePassedR >= 1) reacted = false;
+        // scene->GRenderMesh(eqDraw,
+        //     transform::Translate(meshResX / 2.0, meshResY / 2.0 + timePassedR * 60)
+        //   * transform::Scale(200,40)
+        //   * transform::Rotate(RADIANS(45))
+        // , value::Layer::ELEMENT, 0.4);
+        scene->GRenderText(Fonts::WENHEI, reactionTxt,
+            baseResX / 2.0 - 150,
+            baseResY / 2.0 - 20 - timePassedR * 100,
+        5, reactionCol);
     }
 }
 

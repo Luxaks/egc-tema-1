@@ -20,9 +20,9 @@ Card::Card() {
     cborder = mesh::CreatePoly(12,  pos.z + 0.2, glm::vec3(0x49/255.0, 0x71/255.0, 0x7d/255.0), false);
 }
 
-Card::Card(Format f, Scene *scene): Card(f.name, f.type, Cost{ f.elem, f.costOrHP }, Action{ 0, f.value, f.act, f.elem2 }, scene) {}
+Card::Card(Format f, Scene *scene): Card(f.name, f.type, value::CardCost{ f.elem, f.costOrHP }, Action{ 0, f.value, f.act, f.elem2 }, scene) {}
 
-Card::Card(const string &name, value::CardState next, Cost cost, Action action, Scene *scene): Card() {
+Card::Card(const string &name, value::CardState next, value::CardCost cost, Action action, Scene *scene): Card() {
     this->name  = name;
     this->next  = next;
     this->cost  = cost;
@@ -72,7 +72,7 @@ Card::Card(const string &name, value::CardState next, Cost cost, Action action, 
 Card::~Card() { printf("card died\n"); }
 
 string           Card::GetName()   { return  name; }
-Card::Cost       Card::GetCost()   { return  cost; }
+value::CardCost  Card::GetCost()   { return  cost; }
 value::CardState Card::GetState()  { return state; }
 value::CardState Card::GetNext()   { return  next; }
 Card::Action     Card::GetAction() { return   act; }

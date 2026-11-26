@@ -21,6 +21,9 @@ namespace m1 {
         void NextTurn() override;
         void EndTurn(int pid)  override;
 
+        void EnemyAttack(int pid, value::CardCost dmg) override;
+        void EnemySignal(int pid, value::DmgResult what) override;
+
     private:
         void InitPlayers();
         void StartTurn();
@@ -41,7 +44,7 @@ namespace m1 {
         value::GameState state;
         int fp, nc; float timePassed; bool setDice[8], ended[2];
         const float rollSeconds = 0.6;
-        bool endedOnThisFrame; int winner;
+        bool endedOnThisFrame, resolved; int winner;
 
         Mesh *squareButton, *squareBorder, *circleButton, *circleBorder, *endBanner;
         Mesh *sparkle, *shadow, *logo, *boardLine, *endTurnHg, *endTurnSand;

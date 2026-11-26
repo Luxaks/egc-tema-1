@@ -19,7 +19,11 @@ namespace m1 {
         void NextHero();
         void Draw(int n);
         void Signal();
-        void Damage(Card::Cost dmg);
+        void Damage(value::CardCost dmg);
+
+        void ShieldCrystallize();
+        void SpawnBloom();
+        void Resolve();
 
         value::Element GetValueOfDieForFlavour(int i);
         bool StillAlive();

@@ -34,6 +34,8 @@ void Game::Init() {
         dummyDice[i]->SetSize(50);
     }
 
+    endedOnThisFrame = resolved = false;
+
     /*  vector maths time!
      *
      *  1. pick starting positions
@@ -126,17 +128,17 @@ void Game::Init() {
         Card::Format("Ocean Clam", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::HEAL, 2),
         Card::Format("Torrent",    value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::HEAL, 3),
 
-        Card::Format("Crown",  value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::ATTACK, 1),
-        Card::Format("Tassel", value::Element::NONE, 2, value::CardState::EQUIP, value::Action::ATTACK, 1),
-        Card::Format("Flower", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::ATTACK, 2),
-        Card::Format("Finale", value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::ATTACK, 3),
-        Card::Format("Swift Ring",     value::Element::ANEMO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::ANEMO),
+        Card::Format("Crown Ring",  value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::ATTACK, 1),
+        Card::Format("Tassel Ring", value::Element::NONE, 2, value::CardState::EQUIP, value::Action::ATTACK, 1),
+        Card::Format("Flower Ring", value::Element::OMNI, 2, value::CardState::EQUIP, value::Action::ATTACK, 2),
+        Card::Format("Finale Ring", value::Element::OMNI, 3, value::CardState::EQUIP, value::Action::ATTACK, 3),
+        Card::Format("Breezy Ring",    value::Element::ANEMO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::ANEMO),
         Card::Format("Binding Ring",   value::Element::GEO,     2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::GEO),
         Card::Format("Brilliant Ring", value::Element::ELECTRO, 2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::ELECTRO),
         Card::Format("Blossom Ring",   value::Element::DENDRO,  2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::DENDRO),
-        Card::Format("Pure Ring",      value::Element::HYDRO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::HYDRO),
-        Card::Format("Flaming Ring",   value::Element::PYRO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::PYRO),
-        Card::Format("Hoarfrost Ring", value::Element::CRYO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::CRYO),
+        Card::Format("Bountiful Ring", value::Element::HYDRO,   2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::HYDRO),
+        Card::Format("Blazing Ring",   value::Element::PYRO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::PYRO),
+        Card::Format("Boreal Ring",    value::Element::CRYO,    2, value::CardState::EQUIP, value::Action::ATTACK, 1, value::Element::CRYO),
 
         Card::Format("Shadow",     value::Element::OMNI, 1, value::CardState::EQUIP, value::Action::DRAWC, 1),
         Card::Format("Greataxe",   value::Element::NONE, 2, value::CardState::EQUIP, value::Action::DRAWC, 1),
@@ -273,8 +275,21 @@ void Game::EndTurn(int pid) {
     endedOnThisFrame = true;
 }
 
+void Game::EnemyAttack(int pid, value::CardCost dmg) {
+    pid == 1 ? p2->Damage(dmg) : p1->Damage(dmg);
+}
+
+void Game::EnemySignal(int pid, value::DmgResult what) {
+    if (what == value::DmgResult::RES_CRYST)
+        pid == 1 ? p2->ShieldCrystallize() : p1->ShieldCrystallize();
+    if (what == value::DmgResult::RES_BLOOM)
+        pid == 1 ? p2->SpawnBloom() : p1->SpawnBloom();
+    // nothing else should be passed anyway
+}
+
 void Game::FrameStart() {
-    glClearColor(0x4d/255.0, 0x6b/255.0, 0x86/255.0, 1);
+    // glClearColor(0x4d/255.0, 0x6b/255.0, 0x86/255.0, 1);
+    glClearColor(0x5f/255.0, 0x72/255.0, 0x83/255.0, 1);
     glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
     
     res = window->GetResolution();
@@ -373,6 +388,7 @@ void Game::Update(float deltaTimeSeconds) {
     case value::GameState::TURN:
         if (ended[0] && ended[1]) {
             state = value::GameState::RESOLVE;
+            resolved   = false;
             timePassed = 0;
         }
         if (!p2->StillAlive()) {
@@ -386,6 +402,11 @@ void Game::Update(float deltaTimeSeconds) {
         break;
 
     case value::GameState::RESOLVE:
+        if (!resolved) {
+            p1->Resolve();
+            p2->Resolve();
+            resolved = true;
+        }
         timePassed += deltaTimeSeconds;
         if (!p2->StillAlive()) {
             winner = 1;
@@ -396,7 +417,7 @@ void Game::Update(float deltaTimeSeconds) {
             state = value::GameState::ENDGAME;
         }
         // a bit of delay for next turn
-        if (timePassed >= 3)
+        if (timePassed >= 2)
             StartTurn();
         break;
 

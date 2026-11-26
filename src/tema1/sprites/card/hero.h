@@ -16,7 +16,7 @@ namespace m1 {
         bool                      Equip(Card* equip);
 
         // internal modifications
-        value::DmgResult Damage(Card::Cost dmg);
+        value::DmgResult Damage(value::CardCost dmg);
         void             Heal(int hp);
         void             Shield(int sc);
 
@@ -35,6 +35,9 @@ namespace m1 {
         
         static bool meshesCreated;
         static Mesh *heart, *ovrShield, *ovrFrozen, *ovrDead, *ovrX, *heroFace;
+        static Mesh *eqAtk, *eqHeal, *eqDraw, *eqRoll;
+        static Mesh *elements[value::Element::NONE];    // technically omni is unused
+
         static Mesh *gyHair, *gyHorn, *gyBody, *gyDress;
         static Mesh *nlHairF, *nlHairB, *nlBody, *nlDress, *nlChest, *nlHat;
         static Mesh *clHair, *clBody, *clDetail, *clScarf;
@@ -42,7 +45,6 @@ namespace m1 {
         static Mesh *vtHat, *vtHair, *vtBraid, *vtBody, *vtVest, *vtShirt;
         static Mesh *mnHatBase, *mnHatPoint, *mnBraid, *mnBody, *mnStar;
         static Mesh *htHat, *htBraid, *htCrest, *htFlower, *htBody;
-        static Mesh *elements[value::Element::NONE];    // technically omni is unused
 
         Card* equip;
     };

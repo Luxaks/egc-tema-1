@@ -83,6 +83,23 @@ bool Player::StillAlive() {
     return heroes[0]->GetHP() && heroes[1]->GetHP() && heroes[2]->GetHP();
 }
 
+void Player::Resolve() {
+    for (Card* &c : support) {
+        Card::Action a = c->GetAction();
+        selectCard = new Card(Card::Format(
+            "resolve event", value::Element::NONE, 0,
+            value::CardState::EVENT, a.act, a.value, a.elem
+        ), scene);
+    }
+    for (Card* &c : summon) {
+        Card::Action a = c->GetAction();
+        selectCard = new Card(Card::Format(
+            "resolve event", value::Element::NONE, 0,
+            value::CardState::EVENT, a.act, a.value, a.elem
+        ), scene);
+    }
+}
+
 void Player::NextHero() {
     int prev = selectHero - 1; if (prev < 0) prev = 2;
     int succ = selectHero + 1; if (succ > 2) succ = 0;
@@ -99,7 +116,7 @@ void Player::NextHero() {
     }
 }
 
-void Player::Damage(Card::Cost dmg) {
+void Player::Damage(value::CardCost dmg) {
     int prev = selectHero - 1; if (prev < 0) prev = 2;
     int succ = selectHero + 1; if (succ > 2) succ = 0;
 
@@ -109,21 +126,21 @@ void Player::Damage(Card::Cost dmg) {
     // so even if current attack causes an inactive hero to react,
     // nothing will happen further (discard res of those dmg steps)
     switch (res) {
-    case value::DmgResult:: RES_SWIRL:
-        heroes[prev]->Damage(Card::Cost{ dmg.elem, 1 });
-        heroes[succ]->Damage(Card::Cost{ dmg.elem, 1 });
+    case value::DmgResult::RES_SWIRL:
+        heroes[prev]->Damage(value::CardCost{ dmg.elem, 1 });
+        heroes[succ]->Damage(value::CardCost{ dmg.elem, 1 });
         break;
-    case value::DmgResult:: RES_CRYST:
+    case value::DmgResult::RES_CRYST:
         printf("enemy get shield\n");
         break;
-    case value::DmgResult:: RES_PIERCE:
-        heroes[prev]->Damage(Card::Cost{ value::Element::NONE, 1 });
-        heroes[succ]->Damage(Card::Cost{ value::Element::NONE, 1 });
+    case value::DmgResult::RES_PIERCE:
+        heroes[prev]->Damage(value::CardCost{ value::Element::NONE, 1 });
+        heroes[succ]->Damage(value::CardCost{ value::Element::NONE, 1 });
         break;
-    case value::DmgResult:: RES_SWITCH:
+    case value::DmgResult::RES_SWITCH:
         NextHero();
         break;
-    case value::DmgResult:: RES_BLOOM:
+    case value::DmgResult::RES_BLOOM:
         printf("enemy spawn core\n");
         break;
     default:
@@ -131,8 +148,25 @@ void Player::Damage(Card::Cost dmg) {
         break;
     }
 
+    scene->EnemySignal(id, res);
+
     if (heroes[selectHero]->GetHP() == 0)
         NextHero();
+}
+
+void Player::ShieldCrystallize() {
+    // thx my opponent for the crystallize
+    heroes[selectHero]->Shield(1);
+}
+
+void Player::SpawnBloom() {
+    // thx my opponent for the bloom
+    selectCard = new Card(Card::Format(
+        "Bloom Core", value::Element::NONE, 0, value::CardState::SUMMON,
+        value::Action::ATTACK, 1, value::Element::DENDRO
+    ), scene);
+    PlayCard();
+    selectCard = nullptr;
 }
 
 void Player::Draw(int n) {
@@ -147,7 +181,7 @@ void Player::Draw(int n) {
     // sadly we have to sort for every draw
     sort(hand.begin(), hand.end(), [](Card* a, Card* b) {
         value::CardState as = a->GetNext(), bs = b->GetNext();
-        Card::Cost ac =  a->GetCost(), bc = b->GetCost();
+        value::CardCost ac =  a->GetCost(), bc = b->GetCost();
         if (as != bs)
             return      as < bs;
         if (ac.amnt != bc.amnt)
@@ -245,7 +279,7 @@ void Player::PlayCard() {
         a = selectCard->GetAction(); ok = true;
         switch (a.act) {
         case value::Action::ATTACK:
-            printf("attack\n");
+            scene->EnemyAttack(id, value::CardCost{ a.elem, a.value });
             break;
         case value::Action::HEAL:
             heroes[selectHero]->Heal(a.value);
@@ -254,10 +288,10 @@ void Player::PlayCard() {
             heroes[selectHero]->Shield(a.value);
             break;
         case value::Action::DRAWC:
-            printf("draw cards\n");
+            Draw(a.value);
             break;
         case value::Action::DRAWD:
-            printf("reroll\n");
+            AddDice(a.value, a.elem);
             break;
         default:
             printf("oh noes!\n");
@@ -319,7 +353,7 @@ void Player::PlayCard() {
     for (Card::Action &a : selectAttack)
     switch (a.act) {
     case value::Action::ATTACK:
-        printf("attack opp %d\n", a.value);
+        scene->EnemyAttack(id, value::CardCost{ a.elem, a.value });
         break;
     case value::Action::HEAL:
         heroes[selectHero]->Heal(a.value);
@@ -351,7 +385,7 @@ void Player::CheckCost() {
     // shouldn't fail, but just make sure
     if (selectCard == nullptr) return;
 
-    Card::Cost cost = selectCard->GetCost();
+    value::CardCost cost = selectCard->GetCost();
     int mcost[value::Element::NONE] = {0};
 
     /*  selectDice scheme:

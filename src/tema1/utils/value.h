@@ -39,6 +39,11 @@ namespace value {
         glm::vec3(0x64/255.0, 0x64/255.0, 0x64/255.0),
     };
 
+    struct CardCost {
+        value::Element elem;
+        int amnt;
+    };
+
     enum CardState {
         HAND,           // card is in hand
 
