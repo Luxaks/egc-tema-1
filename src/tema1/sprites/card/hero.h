@@ -46,6 +46,6 @@ namespace m1 {
         static Mesh *mnHatBase, *mnHatPoint, *mnBraid, *mnBody, *mnStar;
         static Mesh *htHat, *htBraid, *htCrest, *htFlower, *htBody;
 
-        Card* equip;
+        Card* equip; Mesh *infuseOutline;
     };
 }

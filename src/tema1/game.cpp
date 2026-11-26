@@ -152,11 +152,16 @@ void Game::Init() {
         Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
         Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
         Card::Format("Paimon", value::Element::OMNI, 3, value::CardState::SUPPORT, value::Action::DRAWD, 2, value::Element::OMNI),
-        Card::Format("Shiny Sapphire", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 1, value::Element::OMNI),
-        Card::Format("Lustrous Lapis", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2, value::Element::OMNI),
-        Card::Format("Greedy Pot",     value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2, value::Element::OMNI),
-        Card::Format("Hoggish Pot",    value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 3, value::Element::OMNI),
-        Card::Format("Rapacious Pot",  value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 4, value::Element::OMNI),
+        Card::Format("Shiny Sapphire", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 1),
+        Card::Format("Lustrous Lapis", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2),
+        Card::Format("Greedy Pot",     value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2),
+        Card::Format("Hoggish Pot",    value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 3),
+        Card::Format("Rapacious Pot",  value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 4),
+        Card::Format("Shiny Sapphire", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 1),
+        Card::Format("Lustrous Lapis", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2),
+        Card::Format("Greedy Pot",     value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 2),
+        Card::Format("Hoggish Pot",    value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 3),
+        Card::Format("Rapacious Pot",  value::Element::OMNI, 2, value::CardState::SUPPORT, value::Action::DRAWC, 4),
 
         Card::Format("Shrine", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
         Card::Format("Shrine", value::Element::NONE, 2, value::CardState::SUPPORT, value::Action::HEAL, 2),
@@ -184,6 +189,8 @@ void Game::Init() {
 
 // also add decks
 void Game::InitPlayers() {
+    printf("\n[GAME LOG] Start game\n\n");
+
     int a, b, c, i, k;
     vector<bool> seen1(cards.size()), seen2(cards.size());
 
@@ -192,7 +199,7 @@ void Game::InitPlayers() {
     while (c == a || c == b) c = rand() % 7;
     i = 0;
 
-    deckP1.push_back(heroes[a]);
+    deckP1.push_back(heroes[6]);
     deckP1.push_back(heroes[b]);
     deckP1.push_back(heroes[c]);
 
@@ -261,7 +268,7 @@ void Game::StartTurn() {
 
 void Game::NextTurn() {
     if (ended[0] || ended[1]) {
-        printf("continue turn\n");
+        printf("[GAME LOG] The turn continues...\n\n");
         return;
     }
 

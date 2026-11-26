@@ -71,6 +71,21 @@ void Player::StartTurn(int first, int nCards, bool baseVisible) {
     dice.clear();
     AddDice(8);
     Draw(nCards);
+
+    // not a problem if we do this turn 1 since there will be no supports :D
+    int k = 0;
+    for (Card* &c : support) {
+        if (!c->DecrementCounter())
+            support.erase(support.begin() + k);
+        else k++;
+        Card::Action a = c->GetAction();
+        selectCard = new Card(Card::Format(
+            "resolve event", value::Element::NONE, 0,
+            value::CardState::EVENT, a.act, a.value, a.elem
+        ), scene);
+        PlayCard();
+        selectCard = nullptr;
+    }
 }
 
 void Player::NextTurn() {
@@ -79,24 +94,25 @@ void Player::NextTurn() {
     if (!myTurn) diceTrayState = 4;
 }
 
+// at least one hero still alive
+// (and when they're dying we'll be still alive)
 bool Player::StillAlive() {
-    return heroes[0]->GetHP() && heroes[1]->GetHP() && heroes[2]->GetHP();
+    return heroes[0]->GetHP() || heroes[1]->GetHP() || heroes[2]->GetHP();
 }
 
 void Player::Resolve() {
-    for (Card* &c : support) {
-        Card::Action a = c->GetAction();
-        selectCard = new Card(Card::Format(
-            "resolve event", value::Element::NONE, 0,
-            value::CardState::EVENT, a.act, a.value, a.elem
-        ), scene);
-    }
+    int k = 0;
     for (Card* &c : summon) {
+        if (!c->DecrementCounter())
+            summon.erase(summon.begin() + k);
+        else k++;
         Card::Action a = c->GetAction();
         selectCard = new Card(Card::Format(
-            "resolve event", value::Element::NONE, 0,
+            string("Resolve ") + c->GetName(), value::Element::NONE, 0,
             value::CardState::EVENT, a.act, a.value, a.elem
         ), scene);
+        PlayCard();
+        selectCard = nullptr;
     }
 }
 
@@ -144,7 +160,7 @@ void Player::Damage(value::CardCost dmg) {
         printf("enemy spawn core\n");
         break;
     default:
-        printf("nothing to do probably\n");
+        printf("[PLAYER LOG] No attack effect\n\n");
         break;
     }
 
@@ -263,6 +279,7 @@ void Player::PlayCard() {
     Card *nextSelect = nullptr;
     bool ok = false;
 
+    printf("[PLAYER LOG] %s played\n\n", selectCard->GetName().c_str());
     selectCard->NextState();
 
     switch(selectCard->GetState()) {
@@ -626,7 +643,8 @@ void Player::OnMousePress(float mouseX, float mouseY) {
     for (Hero* &h : heroes) {
         selectCard = h->OnMousePress(mouseX, mouseY);
         if (selectCard != nullptr) {
-            if (k != selectHero) CheckCost();
+            if (k != selectHero && heroes[k]->GetHP())
+                CheckCost();
             selectCard = nullptr;
             return;
         }
@@ -655,7 +673,7 @@ void Player::OnMousePress(float mouseX, float mouseY) {
     }
 
     if (dxB + dyB <= 1600) {
-        printf("ended %d\n", id);
+        printf("[PLAYER LOG] Player %d ends their turn\n\n", id);
         scene->NextTurn();
         scene->EndTurn(id);
     }

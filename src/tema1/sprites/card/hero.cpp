@@ -29,6 +29,7 @@ Hero::Hero(const std::string &name, value::Element elem, int hp, Scene *scene): 
     attacked = healed = infused = reacted = frozen = false;
     shieldCount = 0;
 
+    infuseOutline = mesh::CreatePoly(4, pos.z + 0.01, value::eColors[elem], false);
     infuseCount = 0; atk = 2;
     if (name == "Mona") {
         atk = 1; infused = true;
@@ -128,8 +129,7 @@ value::Element Hero::GetElem() { return elem; }
 
 void Hero::SetCoords(float x, float y) {
     pos.x = x;
-    pos.y = y;
-    y0 = pos.y;
+    y0    = y;
 };
 
 bool Hero::Equip(Card* equip) {
@@ -154,6 +154,7 @@ vector<Card::Action> Hero::Attack() {
         if (infuseCount == 0) infused = false;
     }
 
+    printf("%s used their attack\n", name.c_str());
     attacked = true;
     return ret;
 }
@@ -204,11 +205,12 @@ Card::Format Hero::Skill() {
     if (name == "Ganyu") {
         infused = true; infuseCount = 2;
         ret = Card::Format(
-            "Stormzone", value::Element::NONE, 0, value::CardState::SUMMON,
+            "Ice Lotus", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::HEAL, 1
         );
     }
 
+    printf("%s used their skill\n", name.c_str());
     return ret;
 }
 
@@ -241,6 +243,8 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
     hp -= dmg.amnt;
     timePassedA = 0;
 
+    printf("%s received ", name.c_str());
+
     // when frozen:
     if (frozen) {
     // receiving phys or pyro = unfrozen, at the cost of one extra tick of dmg
@@ -249,6 +253,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             reacted     = true;
             frozen      = false;
             reactionTxt = "Break";
+            printf("freeze breaking");
         }
     // otherwise just receive the dmg *without* applying the new elem
     // (frozen is its own kind of "application")
@@ -264,12 +269,14 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
         reacted     = true;
         reactionTxt = "Swirl";
         res         = value::DmgResult::RES_SWIRL;
+        printf("Anemo");
         break;
     case value::Element::GEO:
         hp--;
         reacted     = true;
         reactionTxt = "Crystallize";
         res         = value::DmgResult::RES_CRYST;
+        printf("Geo");
         break;
     case value::Element::ELECTRO:
         if (applied == value::Element::HYDRO || applied == value::Element::CRYO) {
@@ -284,6 +291,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             reactionTxt = applied == value::Element::DENDRO ? "Quicken" : "Overloaded";
             res         = value::DmgResult::RES_SWITCH;
         }
+        printf("Electro");
         break;
     case value::Element::DENDRO:
         if (applied == value::Element::ELECTRO) {
@@ -302,6 +310,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             reacted     = true;
             reactionTxt = "Burning";
         }
+        printf("Dendro");
         break;
     case value::Element::HYDRO:
         if (applied == value::Element::ELECTRO) {
@@ -325,6 +334,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             frozen      = true;
             reactionTxt = "Frozen";
         }
+        printf("Hydro");
         break;
     case value::Element::PYRO:
         if (applied == value::Element::ELECTRO) {
@@ -348,6 +358,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             reacted     = true;
             reactionTxt = "Melt";
         }
+        printf("Pyro");
         break;
     case value::Element::CRYO:
         if (applied == value::Element::ELECTRO) {
@@ -366,11 +377,14 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
             reacted     = true;
             reactionTxt = "Melt";
         }
+        printf("Cryo");
         break;
     default:
-        printf("whar\n");
+        printf("Physical");
         break;
     }
+
+    printf(" damage\n");
 
     // die: frozen is useless
     if (hp < 0) {
@@ -384,6 +398,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
         if (dmg.elem == value::Element::NONE) dmg.elem = value::Element::OMNI;
         reactionCol = value::eColors[dmg.elem];
         timePassedR = 0;
+        printf("%s suffered the %s reaction!\n", name.c_str(), reactionTxt.c_str());
     }
 
     // clear if dead, or if element cannot be applied
@@ -484,8 +499,8 @@ void Hero::RenderHero() {
 }
 
 void Hero::Update(float deltaTime) {
+    pos.y = y0;
     if (attacked) {
-        pos.y = y0;
         timePassedA += deltaTime;
         pos.y += 40 * exp( -pow(8 * (timePassedA - 0.2), 4) );
         if (timePassedA >= 0.6) attacked = false;
@@ -497,6 +512,11 @@ void Hero::Update(float deltaTime) {
     scene->GRenderMesh(base,
         transform::Translate(pos.x, pos.y)
       * transform::Scale(rx, ry)
+      * transform::Rotate(RADIANS(45))
+    );
+    if (infused) scene->GRenderMesh(infuseOutline,
+        transform::Translate(pos.x, pos.y)
+      * transform::Scale(rx - 2, ry - 3)
       * transform::Rotate(RADIANS(45))
     );
 
@@ -572,15 +592,10 @@ void Hero::Update(float deltaTime) {
     if (reacted) {
         timePassedR += deltaTime;
         if (timePassedR >= 1) reacted = false;
-        // scene->GRenderMesh(eqDraw,
-        //     transform::Translate(meshResX / 2.0, meshResY / 2.0 + timePassedR * 60)
-        //   * transform::Scale(200,40)
-        //   * transform::Rotate(RADIANS(45))
-        // , value::Layer::ELEMENT, 0.4);
         scene->GRenderText(Fonts::WENHEI, reactionTxt,
-            baseResX / 2.0 - 150,
-            baseResY / 2.0 - 20 - timePassedR * 100,
-        5, reactionCol);
+            baseResX * pos.x / meshResX - 50,
+            baseResY * (meshResY - y0) / meshResY - timePassedR * 100 - 20,
+        2, reactionCol);
     }
 }
 

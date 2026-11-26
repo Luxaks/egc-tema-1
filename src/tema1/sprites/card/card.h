@@ -45,6 +45,7 @@ namespace m1 {
 
         virtual void SetCoords(float x, float y);
         void NextState();
+        bool DecrementCounter();
 
         virtual void  Update(float deltaTime);
         virtual Card* OnMousePress(float mouseX, float mouseY);
@@ -52,12 +53,14 @@ namespace m1 {
         virtual void  OnMouseRelease();
 
     private:
+        void RenderMain();
+        void RenderSpecial();
 
     protected:
         Scene *scene;
         
         glm::vec3 pos;
-        float rx, ry, rs, opq;
+        float rx, ry, rs, opq, randOfftAngle;
         Mesh *base, *mesh, *timer, *tborder, *counter, *cborder;
         Dice *hcost;
         
@@ -67,5 +70,10 @@ namespace m1 {
         value::CardCost cost;
         int count;
         bool hasTimer, hasCounter, amSelected;
+
+        Mesh *elemAtkSymbol, *circleAtkRing, *crossHealShield, *squareDrawCard, *hexDrawDice;
+        Mesh *circleEventEquip, *houseSupport, *circlePotDraw, *triPotDraw;
+        static Mesh *circleStorm, *wispStorm, *triOz, *squMirror, *circMirror2, *triMirror3, *circMirror4, *leafLotus, *heartBloom, *wispBloom;
+        static bool meshesCreated;
     };
 }
