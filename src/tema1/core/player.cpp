@@ -73,19 +73,26 @@ void Player::StartTurn(int first, int nCards, bool baseVisible) {
     Draw(nCards);
 
     // not a problem if we do this turn 1 since there will be no supports :D
-    int k = 0;
-    for (Card* &c : support) {
-        if (!c->DecrementCounter())
+    bool cont; int k;
+    do {
+        k = 0; cont = false;
+        for (Card* &c : support) {
+            Card::Action a = c->GetAction();
+            selectCard = new Card(Card::Format(
+                string("Resolve ") + c->GetName(), value::Element::NONE, 0,
+                value::CardState::EVENT, a.act, a.value, a.elem
+            ), scene);
+            PlayCard();
+            selectCard = nullptr;
+
+            if (!c->DecrementCounter()) {
+                cont = true;
+                break;
+            } else k++;
+        }
+        if (cont)
             support.erase(support.begin() + k);
-        else k++;
-        Card::Action a = c->GetAction();
-        selectCard = new Card(Card::Format(
-            "resolve event", value::Element::NONE, 0,
-            value::CardState::EVENT, a.act, a.value, a.elem
-        ), scene);
-        PlayCard();
-        selectCard = nullptr;
-    }
+    } while (cont);
 }
 
 void Player::NextTurn() {
@@ -101,19 +108,26 @@ bool Player::StillAlive() {
 }
 
 void Player::Resolve() {
-    int k = 0;
-    for (Card* &c : summon) {
-        if (!c->DecrementCounter())
+    bool cont; int k;
+    do {
+        k = 0; cont = false;
+        for (Card* &c : summon) {
+            Card::Action a = c->GetAction();
+            selectCard = new Card(Card::Format(
+                string("Resolve ") + c->GetName(), value::Element::NONE, 0,
+                value::CardState::EVENT, a.act, a.value, a.elem
+            ), scene);
+            PlayCard();
+            selectCard = nullptr;
+
+            if (!c->DecrementCounter()) {
+                cont = true;
+                break;
+            } else k++;
+        }
+        if (cont)
             summon.erase(summon.begin() + k);
-        else k++;
-        Card::Action a = c->GetAction();
-        selectCard = new Card(Card::Format(
-            string("Resolve ") + c->GetName(), value::Element::NONE, 0,
-            value::CardState::EVENT, a.act, a.value, a.elem
-        ), scene);
-        PlayCard();
-        selectCard = nullptr;
-    }
+    } while (cont);
 }
 
 void Player::NextHero() {

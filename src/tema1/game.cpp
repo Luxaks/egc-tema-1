@@ -438,7 +438,7 @@ void Game::Update(float deltaTimeSeconds) {
             state = value::GameState::ENDGAME;
         }
         // a bit of delay for next turn
-        if (timePassed >= 2)
+        if (timePassed >= 1.2)
             StartTurn();
         break;
 
