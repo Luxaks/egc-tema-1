@@ -198,12 +198,12 @@ Card::Format Hero::Skill() {
         infused = true; infuseCount = 2;
         ret = Card::Format(
             "Paramita Papilio", value::Element::NONE, 0, value::CardState::EVENT,
-            value::Action::ATTACK, 2, value::Element::PYRO
+            value::Action::ATTACK, 1, value::Element::PYRO
         );
     }
 
     if (name == "Ganyu") {
-        infused = true; infuseCount = 2;
+        infused = true; infuseCount = 3;
         ret = Card::Format(
             "Ice Lotus", value::Element::NONE, 0, value::CardState::SUMMON,
             value::Action::HEAL, 1

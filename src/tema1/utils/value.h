@@ -47,10 +47,10 @@ namespace value {
     enum CardState {
         HAND,           // card is in hand
 
-        SUPPORT,        // card is played as a support card
-        SUMMON,         // card is played as a summon
-        EQUIP,          // card is played as an equipment
         EVENT,          // card has an immediate effect
+        SUPPORT,        // card is played as a support card
+        EQUIP,          // card is played as an equipment
+        SUMMON,         // card is played as a summon
 
         INACTIVE,       // card is an inactive character
         ACTIVE,         // card is the active character
@@ -62,6 +62,7 @@ namespace value {
 
     enum Action {
         NOTHING,        // do nothing
+
         ATTACK,         // attack opp's active char
         HEAL,           // heal my active char
         SHIELD,         // shield active char

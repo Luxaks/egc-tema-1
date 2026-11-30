@@ -199,7 +199,7 @@ void Game::InitPlayers() {
     while (c == a || c == b) c = rand() % 7;
     i = 0;
 
-    deckP1.push_back(heroes[6]);
+    deckP1.push_back(heroes[a]);
     deckP1.push_back(heroes[b]);
     deckP1.push_back(heroes[c]);
 
@@ -330,18 +330,32 @@ void Game::Update(float deltaTimeSeconds) {
             glm::vec3(1)
         );
         GRenderMesh(sparkle,
-            transform::Translate(meshResX * 0.5, meshResY * 0.75 - 70)
-          * transform::Scale(25, 25)
+            transform::Translate(meshResX * 0.5 - 260, meshResY * 0.75 - 20)
+          * transform::Scale(15, 15)
         );
         GRenderMesh(sparkle,
-            transform::Translate(meshResX * 0.5 - 220, meshResY * 0.75 - 50)
-          * transform::Rotate(RADIANS(-15))
-          * transform::Scale(40, 10)
+            transform::Translate(meshResX * 0.5 - 200, meshResY * 0.75 - 60)
+          * transform::Scale(15, 15)
         );
         GRenderMesh(sparkle,
-            transform::Translate(meshResX * 0.5 + 220, meshResY * 0.75 - 50)
-          * transform::Rotate(RADIANS(15))
-          * transform::Scale(40, 10)
+            transform::Translate(meshResX * 0.5 - 100, meshResY * 0.75 + 30)
+          * transform::Scale(15, 15)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5, meshResY * 0.75 + 50)
+          * transform::Scale(15, 15)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5 + 100, meshResY * 0.75 + 30)
+          * transform::Scale(15, 15)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5 + 200, meshResY * 0.75 - 60)
+          * transform::Scale(15, 15)
+        );
+        GRenderMesh(sparkle,
+            transform::Translate(meshResX * 0.5 + 260, meshResY * 0.75 - 20)
+          * transform::Scale(15, 15)
         );
         for (int k = 0; k < 2; k++) {       // for edit deck: k < 3
             GRenderMesh(squareButton,
@@ -498,6 +512,11 @@ void Game::Update(float deltaTimeSeconds) {
           * transform::Scale(12,10)
           * transform::Rotate(RADIANS(90))
         );
+        GRenderText(Fonts::WENHEI, "F",
+            baseResX * 70 / meshResX + 28,
+            baseResY / 2.0 - 10,
+            2, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0)
+        );
     }
 
     // render stupid useless alpha value last
@@ -523,6 +542,21 @@ void Game::Update(float deltaTimeSeconds) {
 void Game::FrameEnd() {}
 
 void Game::OnKeyPress(int key, int mods) {
+    if (key == GLFW_KEY_F) {
+        p1->EndTurn();
+        p2->EndTurn();
+    }
+
+    if (key == GLFW_KEY_Q) {
+        p1->Attack();
+        p2->Attack();
+    }
+
+    if (key == GLFW_KEY_W) {
+        p1->Skill();
+        p2->Skill();
+    }
+
     // dev keybinds work only if L CTRL pressed
     if (!(mods & 2)) return;
 

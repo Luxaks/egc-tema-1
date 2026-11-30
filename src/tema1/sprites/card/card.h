@@ -61,18 +61,18 @@ namespace m1 {
         
         glm::vec3 pos;
         float rx, ry, rs, opq, randOfftAngle;
-        Mesh *base, *mesh, *timer, *tborder, *counter, *cborder;
+        Mesh *base, *timer, *tborder, *counter, *cborder;
         Dice *hcost;
         
         std::string name;
         value::CardState state, next;
         Action act;
         value::CardCost cost;
-        int count;
-        bool hasTimer, hasCounter, amSelected;
+        int counterValue, timerValue;
+        bool amSelected;
 
-        Mesh *elemAtkSymbol, *circleAtkRing, *crossHealShield, *squareDrawCard, *hexDrawDice;
-        Mesh *circleEventEquip, *houseSupport, *circlePotDraw, *triPotDraw;
+        Mesh *elemAtkSymbol, *crossHealShield, *squareShieldBase, *triShieldEnd, *squareDrawCard, *hexDrawDice, *hexDrawBorder;
+        Mesh *circleEventEquip, *squareEquipGem, *houseSupport;
         static Mesh *circleStorm, *wispStorm, *triOz, *squMirror, *circMirror2, *triMirror3, *circMirror4, *leafLotus, *heartBloom, *wispBloom;
         static bool meshesCreated;
     };

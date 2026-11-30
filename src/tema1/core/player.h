@@ -21,6 +21,10 @@ namespace m1 {
         void Signal();
         void Damage(value::CardCost dmg);
 
+        void Attack();
+        void Skill();
+        void EndTurn();
+
         void ShieldCrystallize();
         void SpawnBloom();
         void Resolve();

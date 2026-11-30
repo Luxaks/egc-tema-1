@@ -170,6 +170,28 @@ void Player::Damage(value::CardCost dmg) {
         NextHero();
 }
 
+void Player::Attack() {
+    if (!visible || !myTurn) return;
+    selectCard = abilities[3];
+    CheckCost();
+    selectCard = nullptr;
+}
+
+void Player::Skill() {
+    if (!visible || !myTurn) return;
+    selectCard = abilities[selectHero];
+    CheckCost();
+    selectCard = nullptr;
+}
+
+void Player::EndTurn() {
+    if (!visible || !myTurn) return;
+    printf("[PLAYER LOG] Player %d ends their turn\n\n", id);
+    scene->NextTurn();
+    scene->EndTurn(id);
+}
+
+
 void Player::ShieldCrystallize() {
     // thx my opponent for the crystallize
     heroes[selectHero]->Shield(1);
@@ -196,10 +218,14 @@ void Player::Draw(int n) {
 
     // sadly we have to sort for every draw
     sort(hand.begin(), hand.end(), [](Card* a, Card* b) {
-        value::CardState as = a->GetNext(), bs = b->GetNext();
-        value::CardCost ac =  a->GetCost(), bc = b->GetCost();
+        value::CardState as = a->GetNext(),       bs = b->GetNext();
+        value::Action    aa = a->GetAction().act, ba = b->GetAction().act;
+        value::CardCost  ac =  a->GetCost(),      bc = b->GetCost();
+
         if (as != bs)
             return      as < bs;
+        if (aa != ba)
+            return      aa < ba;
         if (ac.amnt != bc.amnt)
             return ac.amnt < bc.amnt;
         return     ac.elem < bc.elem;
@@ -508,6 +534,11 @@ void Player::UpdateBoard(float bySelf, float byPlay) {
             transform::Translate(1210, bySelf)
           * transform::Scale(20,20)
         );
+        scene->GRenderText(Fonts::WENHEI, "W",
+            baseResX * 1210 / meshResX - 55,
+            baseResY * (meshResY - bySelf) / meshResY - 10,
+            2, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0)
+        );
         
         scene->GRenderMesh(button,
             transform::Translate(1210, bySelf + 100)
@@ -516,6 +547,11 @@ void Player::UpdateBoard(float bySelf, float byPlay) {
         scene->GRenderMesh(atkSymbol,
             transform::Translate(1210, bySelf + 100)
           * transform::Scale(15,15)
+        );
+        scene->GRenderText(Fonts::WENHEI, "Q",
+            baseResX * 1210 / meshResX - 55,
+            baseResY * (meshResY - bySelf - 100) / meshResY - 10,
+            2, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0)
         );
     }
 }
@@ -657,26 +693,14 @@ void Player::OnMousePress(float mouseX, float mouseY) {
             return;
     }
 
-    if (dx + dyA <= 1600) {
-        // printf("attack\n");
-        selectCard = abilities[3];
-        CheckCost();
-        selectCard = nullptr;
-        return;
-    }
-    if (dx + dyS <= 1600) {
-        // printf("skill %d\n", selectHero);
-        selectCard = abilities[selectHero];
-        CheckCost();
-        selectCard = nullptr;
-        return;
-    }
+    if (dx + dyA <= 1600)
+        Attack();
 
-    if (dxB + dyB <= 1600) {
-        printf("[PLAYER LOG] Player %d ends their turn\n\n", id);
-        scene->NextTurn();
-        scene->EndTurn(id);
-    }
+    if (dx + dyS <= 1600)
+        Skill();
+
+    if (dxB + dyB <= 1600)
+        EndTurn();
 }
 
 void Player::OnMouseMove(float mouseX, float mouseY, float deltaX, float deltaY) {

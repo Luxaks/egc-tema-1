@@ -21,7 +21,7 @@ Card::Card() {
     rs  = 50;
     opq = 0;
 
-    base    = mesh::CreatePoly(4, pos.z, glm::vec3(0xa3/255.0, 0x95/255.0, 0x7c/255.0), true);
+    base    = mesh::CreatePoly(4, pos.z, glm::vec3(0xa1/255.0, 0x89/255.0, 0x5f/255.0), true);
     timer   = mesh::CreateHourglass(pos.z + 0.1, glm::vec3(0x94/255.0, 0x79/255.0, 0x5e/255.0), true);
     counter = mesh::CreatePoly(12,  pos.z + 0.1, glm::vec3(0x84/255.0, 0xb9/255.0, 0xc6/255.0), true);
     tborder = mesh::CreateHourglass(pos.z + 0.2, glm::vec3(0x5b/255.0, 0x50/255.0, 0x43/255.0), false);
@@ -37,44 +37,29 @@ Card::Card(const string &name, value::CardState next, value::CardCost cost, Acti
     this->act   = action;
     this->scene = scene;
 
-    hasTimer = hasCounter = amSelected = false;
-
-    if (next == value::CardState::SUMMON) {
-        hasTimer = true;
-        count    = 3;
-    }
-    if (next == value::CardState::SUPPORT) {
-        hasCounter = true;
-        count      = 2;
-    }
+    amSelected = false;
+    counterValue = action.value;
+    if (next == value::CardState::SUMMON)
+        timerValue = 3;
+    if (next == value::CardState::SUPPORT)
+        timerValue = 2;
 
     hcost = new Dice(cost.elem, scene);
     hcost->SetSize(15);
 
-    // switch (next) {
-    // case value::CardState::SUPPORT:
-    //     mesh = mesh::CreatePoly(4, pos.z + 0.1, glm::vec3(1,0,0), true);
-    //     break;
-    // case value::CardState::SUMMON:
-    //     mesh = mesh::CreatePoly(5, pos.z + 0.1, glm::vec3(0,0,1), true);
-    //     break;
-    // case value::CardState::EQUIP:
-    //     mesh = mesh::CreatePoly(3, pos.z + 0.1, glm::vec3(0,1,0), true);
-    //     break;
-    // case value::CardState::EVENT:
-    //     switch (action.act) {
-    //     case value::Action::ATTACK:
-    //         mesh = nullptr;
-    //         break;
-    //     default:
-    //         mesh = nullptr;
-    //         break;
-    //     }
-    //     break;
-    // default:
-    //     mesh = nullptr;
-    //     break;
-    // }
+    circleEventEquip = mesh::CreatePoly(16, pos.z + 0.1,
+        next == value::CardState::EVENT ? glm::vec3(0) : glm::vec3(0xff/255.0, 0xff/255.0, 0x35/255.0), false);
+    squareEquipGem   = mesh::CreatePoly(4,  pos.z + 0.2, value::eColors[action.elem], true);
+    houseSupport     = mesh::CreatePoly(5, pos.z + 0.1, glm::vec3(0), false);
+
+    elemAtkSymbol    = mesh::CreateElement(action.elem, pos.z + 0.9);
+    crossHealShield  = mesh::CreateCross(pos.z + 0.9,
+        action.act == value::Action::HEAL ? glm::vec3(0x4f/255.0, 0xc7/255.0, 0x29/255.0) : glm::vec3(0xeb/255.0, 0xda/255.0, 0x30/255.0), true);
+    squareShieldBase = mesh::CreatePoly(4, pos.z + 0.2, glm::vec3(0x9a/255.0, 0x9a/255.0, 0x9a/255.0), true);
+    triShieldEnd     = mesh::CreatePoly(3, pos.z + 0.2, glm::vec3(0x9a/255.0, 0x9a/255.0, 0x9a/255.0), true);
+    squareDrawCard   = mesh::CreatePoly(4, pos.z + 0.2, glm::vec3(0x19/255.0, 0x59/255.0, 0x8a/255.0), true);
+    hexDrawDice      = mesh::CreatePoly(6, pos.z + 0.9, value::eColors[action.elem], true);
+    hexDrawBorder    = mesh::CreatePoly(6, pos.z + 0.9, glm::vec3(0), false);
 
     randOfftAngle = RADIANS(rand() % 90);
 
@@ -94,7 +79,7 @@ Card::Card(const string &name, value::CardState next, value::CardCost cost, Acti
         leafLotus = mesh::CreatePoly(3, pos.z + 0.1, value::eColors[value::Element::CRYO], true);
 
         heartBloom = mesh::CreateHeart(  pos.z + 0.1, value::eColors[value::Element::DENDRO], true);
-        wispBloom  = mesh::CreatePoly(4, pos.z + 0.1, value::eColors[value::Element::DENDRO], false);
+        wispBloom  = mesh::CreatePoly(4, pos.z + 0.1, value::eColors[value::Element::DENDRO], true);
     }
 }
 
@@ -120,19 +105,132 @@ void Card::NextState() {
 bool Card::DecrementCounter() {
     // function only gets called after this card is put on the field,
     // so we KNOW that count is nonzero
-    count--;
+    timerValue--;
     // also move these around a bit why not
     randOfftAngle = RADIANS(rand() % 90);
-    return count != 0;
+    return timerValue > 0;
 }
 
 void Card::RenderMain() {
-    // if (mesh != nullptr)
-    //     scene->GRenderMesh(mesh,
-    //         transform::Translate(pos.x, pos.y)
-    //       * transform::Scale(25, 25)
-    //       * transform::Rotate(RADIANS(90)),
-    //     amSelected ? value::Layer::SELECT - pos.z : 0);
+    value::CardState sel = next;
+
+    if (next == value::CardState::SUMMON) return;
+    if (next == value::CardState::HAND) {
+        if (state == value::CardState::SUMMON) return;
+        sel = state;
+    }
+
+    switch (sel) {
+    case value::CardState::EQUIP:
+        scene->GRenderMesh(squareEquipGem,
+            transform::Translate(pos.x, pos.y + 30)
+          * transform::Scale(7,7),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        __attribute__((fallthrough));
+
+    case value::CardState::EVENT:
+        scene->GRenderMesh(circleEventEquip,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(30,30),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    case value::CardState::SUPPORT:
+        scene->GRenderMesh(houseSupport,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(30,30)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    default:
+        printf("3\n");
+        break;
+    }
+
+    switch (act.act) {
+    case value::Action::ATTACK:
+        scene->GRenderMesh(elemAtkSymbol,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(18,18),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    case value::Action::HEAL:
+        scene->GRenderMesh(crossHealShield,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(14,14),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    case value::Action::SHIELD:
+        scene->GRenderMesh(crossHealShield,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(6,6),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(triShieldEnd,
+            transform::Translate(pos.x, pos.y + 15)
+          * transform::Scale(15,4)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(squareShieldBase,
+            transform::Translate(pos.x, pos.y)
+          * transform::Scale(18,18)
+          * transform::Rotate(RADIANS(45)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(triShieldEnd,
+            transform::Translate(pos.x, pos.y - 15)
+          * transform::Scale(15,4)
+          * transform::Rotate(RADIANS(-90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    case value::Action::DRAWC:
+        scene->GRenderMesh(squareDrawCard,
+            transform::Translate(pos.x - 8, pos.y - 5)
+          * transform::Rotate(RADIANS(5))
+          * transform::Scale(10,15)
+          * transform::Rotate(RADIANS(45)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(squareDrawCard,
+            transform::Translate(pos.x + 8, pos.y + 5)
+          * transform::Rotate(RADIANS(-5))
+          * transform::Scale(10,15)
+          * transform::Rotate(RADIANS(45)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    case value::Action::DRAWD:
+        scene->GRenderMesh(hexDrawDice,
+            transform::Translate(pos.x - 10, pos.y - 5)
+          * transform::Rotate(RADIANS(5))
+          * transform::Scale(10,10)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(hexDrawBorder,
+            transform::Translate(pos.x - 10, pos.y - 5)
+          * transform::Rotate(RADIANS(5))
+          * transform::Scale(10,10)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(hexDrawDice,
+            transform::Translate(pos.x + 10, pos.y + 5)
+          * transform::Rotate(RADIANS(-5))
+          * transform::Scale(10,10)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(hexDrawBorder,
+            transform::Translate(pos.x + 10, pos.y + 5)
+          * transform::Rotate(RADIANS(-5))
+          * transform::Scale(10,10)
+          * transform::Rotate(RADIANS(90)),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        break;
+
+    default:
+        printf("4\n");
+        break;
+    }
 }
 
 void Card::RenderSpecial() {
@@ -153,16 +251,37 @@ void Card::RenderSpecial() {
 
     if (name == "Oz") {
         scene->GRenderMesh(triOz,
-            transform::Translate(pos.x, pos.y)
+            transform::Translate(pos.x, pos.y - 5)
+          * transform::Scale(12, 16)
+          * transform::Rotate(RADIANS(-90))
         );
         scene->GRenderMesh(triOz,
-            transform::Translate(pos.x, pos.y)
+            transform::Translate(pos.x - 12, pos.y + 4)
+          * transform::Scale(2, 1)
+          * transform::Shear(RADIANS(90), RADIANS(150))
+          * transform::Scale(8, 10)
+          * transform::Rotate(M_PI)
         );
         scene->GRenderMesh(triOz,
-            transform::Translate(pos.x, pos.y)
+            transform::Translate(pos.x + 12, pos.y + 4)
+          * transform::Scale(2, 1)
+          * transform::Shear(RADIANS(90), RADIANS(30))
+          * transform::Scale(8, 10)
         );
         scene->GRenderMesh(triOz,
-            transform::Translate(pos.x, pos.y)
+            transform::Translate(pos.x, pos.y + 6)
+          * transform::Scale(8,8)
+          * transform::Rotate(RADIANS(-90))
+        );
+        scene->GRenderMesh(triOz,
+            transform::Translate(pos.x - 3, pos.y + 12)
+          * transform::Scale(3,7)
+          * transform::Rotate(RADIANS(90))
+        );
+        scene->GRenderMesh(triOz,
+            transform::Translate(pos.x + 3, pos.y + 12)
+          * transform::Scale(3,7)
+          * transform::Rotate(RADIANS(90))
         );
     }
 
@@ -196,7 +315,7 @@ void Card::RenderSpecial() {
             scene->GRenderMesh(leafLotus,
                 transform::Translate(pos.x + 10 - 5 * i, pos.y -  (i-2) * (i-2))
             * transform::Shear(RADIANS(50 + 20 * i), RADIANS(90))
-            * transform::Scale(6, 20 - 2 * (i-2) * (i-2))
+            * transform::Scale(6, 15 - 2 * (i-2) * (i-2))
             * transform::Rotate(RADIANS(90))
             );
         scene->GRenderMesh(leafLotus,
@@ -209,18 +328,29 @@ void Card::RenderSpecial() {
     if (name == "Bloom Core") {
         scene->GRenderMesh(heartBloom,
             transform::Translate(pos.x, pos.y)
+          * transform::Scale(4,4)
         );
-        scene->GRenderMesh(wispBloom,
-            transform::Translate(pos.x, pos.y)
-        );
+        for (int i = 0; i < 6; i++)
+            scene->GRenderMesh(wispBloom,
+                transform::Translate(pos.x, pos.y)
+              * transform::Rotate(mesh::Theta(6,i) + randOfftAngle)
+              * transform::Translate(25,0)
+              * transform::Scale(6,3)
+              * transform::Rotate(RADIANS(45))
+            );
     }
 }
 
 void Card::Update(float deltaTime) {
-    float cx = pos.x - rx * 0.75;
-    float cy = pos.y + ry * 0.65;    
-    float px = pos.x + rs * 0.75;
-    float py = pos.y + rs * 0.75;
+    float xL1 = pos.x - rx * 0.75;
+    float xL2 = pos.x - rx * 0.65;
+    float xL3 = pos.x - rx * 0.45;
+    float xR  = pos.x + rs * 0.75;
+
+    float yU1 = pos.y + ry * 0.65;
+    float yU2 = pos.y + rs * 0.75;
+    float yD1 = pos.y - rs * 0.65;
+    float yD2 = pos.y - rs * 0.95;
 
     if (state == value::CardState::HAND) {
         // since GRenderMesh's depth is an offset, make sure the original is subtracted before going to an absolute value
@@ -230,49 +360,60 @@ void Card::Update(float deltaTime) {
           * transform::Rotate(RADIANS(45)),
         amSelected ? value::Layer::SELECT - pos.z : 0);
 
-        hcost->SetCoords(cx, cy);
+        hcost->SetCoords(xL1, yU1);
         hcost->Update(deltaTime);
 
         scene->GRenderText(Fonts::WENHEI, to_string(cost.amnt),
-            baseResX * cx / meshResX - 6,
-            baseResY * (meshResY - cy) / meshResY - 9,
+            baseResX * xL1 / meshResX - 6,
+            baseResY * (meshResY - yU1) / meshResY - 9,
         2, cost.elem == value::Element::OMNI ? glm::vec3(0) : glm::vec3(1));
-    } else {
-        bool renderCtr = false;
 
+        scene->GRenderMesh(counter,
+            transform::Translate(xL3, yD2)
+            * transform::Scale(15, 15),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderMesh(cborder,
+            transform::Translate(xL3, yD2)
+            * transform::Scale(15, 15),
+        amSelected ? value::Layer::SELECT - pos.z : 0);
+        scene->GRenderText(
+            Fonts::WENHEI, to_string(counterValue),
+            baseResX * xL3 / meshResX - 8,
+            baseResY * (meshResY - yD2) / meshResY - 10,
+        2);
+    } else {
         scene->GRenderMesh(base,
             transform::Translate(pos.x, pos.y)
           * transform::Scale(rs, rs)
           * transform::Rotate(RADIANS(45))
         );
 
-        if (hasTimer) {
-            scene->GRenderMesh(timer,
-                transform::Translate(px, py)
-              * transform::Scale(20, 18)
-            );
-            scene->GRenderMesh(tborder,
-                transform::Translate(px, py)
-              * transform::Scale(20, 18)
-            );
-            renderCtr = true;
-        }
-        if (hasCounter) {
-            scene->GRenderMesh(counter,
-                transform::Translate(px, py)
-              * transform::Scale(15, 15)
-            );
-            scene->GRenderMesh(cborder,
-                transform::Translate(px, py)
-              * transform::Scale(15, 15)
-            );
-            renderCtr = true;
-        }
+        scene->GRenderMesh(timer,
+            transform::Translate(xR, yU2)
+            * transform::Scale(20, 18)
+        );
+        scene->GRenderMesh(tborder,
+            transform::Translate(xR, yU2)
+            * transform::Scale(20, 18)
+        );
+        scene->GRenderText(
+            Fonts::WENHEI, to_string(timerValue),
+            baseResX * xR / meshResX - 8,
+            baseResY * (meshResY - yU2) / meshResY - 10,
+        2);
 
-        if (renderCtr) scene->GRenderText(
-            Fonts::WENHEI, to_string(count),
-            baseResX * px / meshResX - 8,
-            baseResY * (meshResY - py) / meshResY - 10,
+        scene->GRenderMesh(counter,
+            transform::Translate(xL2, yD1)
+            * transform::Scale(15, 15)
+        );
+        scene->GRenderMesh(cborder,
+            transform::Translate(xL2, yD1)
+            * transform::Scale(15, 15)
+        );
+        scene->GRenderText(
+            Fonts::WENHEI, to_string(counterValue),
+            baseResX * xL2 / meshResX - 8,
+            baseResY * (meshResY - yD1) / meshResY - 10,
         2);
     }
 
