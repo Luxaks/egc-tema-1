@@ -222,13 +222,16 @@ void Hero::Heal(int hp) {
 
 void Hero::Shield(int sc) {
     shieldCount += sc;
+    printf("%s has %d shield\n", name.c_str(), shieldCount);
 }
 
 value::DmgResult Hero::Damage(value::CardCost dmg) {
     value::DmgResult res = value::DmgResult::RES_NONE;
 
-    if (shieldCount > 0) dmg.amnt--;
-    shieldCount--;
+    if (shieldCount > 0) {
+        dmg.amnt -= shieldCount;
+        shieldCount--;
+    }
 
     // if you blocked all damage, dont do anything
     // (not a reaction per se, but use the mechanism to display this)
@@ -612,7 +615,7 @@ Card* Hero::OnMousePress(float mouseX, float mouseY) {
             name, value::CardState::PSEUDO, { elem, 1 },
             { 0, 0, value::Action::GATHER, value::Element::NONE }, scene
         );
-        printf("%s\n", name.c_str());
+        // printf("%s\n", name.c_str());
     }
 
     return ret;

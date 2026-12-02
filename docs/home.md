@@ -29,6 +29,6 @@ You can read about my progress [here](dev/progress.md).
     * cannot apply some effects (e.g. equipment cards on inactive characters)
     * need to select dice before playing cards (rather than selecting at the moment of playing)
     * deck editing currently unavailable (maybe will add later)
-    * card selection very limited (only 8 heroes, only handful of action cards)
+    * card selection very limited (only 7 heroes, only handful of action cards)
 * graphics are limited due to only using a handful of meshes (kinda required)
     * cards suffer the most, im sorry you cannot see your favourite waifus in my game :(

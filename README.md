@@ -28,6 +28,8 @@ To run the application, simply run `./bin/Debug/EGC_Tema1_GITCG` inside the `bui
 
 Alternatively, if you are on Windows using Visual Studio, you can open the `.sln` file (after generating it at step 2), press `Ctrl+Shift+B` to build, and `F5` to compile and run.
 
+If you don't know how to play, you can find out [here](docs/user/gameplay.md).
+
 ## License
 
 This project is available under the [MIT][ref-mit] license; see [LICENSE.md](LICENSE.md) for the full license text.

@@ -25,6 +25,8 @@ Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
     dummySymbol = mesh::CreateNone(   value::Layer::BOARD);
 
     button      = mesh::CreatePoly(16, value::Layer::BOARD, boardCol, true);
+    hgEnded     = mesh::CreateHourglass(value::Layer::BOARD, boardCol, true);
+    squEnded    = mesh::CreatePoly(4, value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), true);
     atkSymbol   = mesh::CreateLobed(24, value::Layer::BOARD + 0.1, 1.7, 3.2,  5, 6, value::eColors[value::Element::NONE], false);
     skillSymbol = mesh::CreateLobed(24, value::Layer::BOARD + 0.1, 1.7, 3.2, 15, 6, value::eColors[value::Element::NONE], false);
 
@@ -93,12 +95,99 @@ void Player::StartTurn(int first, int nCards, bool baseVisible) {
         if (cont)
             support.erase(support.begin() + k);
     } while (cont);
+
+    // AI gets 6-7 actions to ensure it doesn't go on for too long
+    playLimitAI = rand() % 2 + 6;
+
+    // clear applied elements and freeze status between rounds
+    for (k = 0; k < 3; k++) {
+        heroes[k]->applied = value::Element::NONE;
+        heroes[k]->frozen  = false;
+    }
 }
 
 void Player::NextTurn() {
     myTurn = !myTurn;
+    timeAI = 0;
     visible = scene->AIOpponent ? baseVisible : myTurn;
     if (!myTurn) diceTrayState = 4;
+}
+
+void Player::MakeAIChoice() {
+    int prev  = selectHero - 1; if (prev < 0) prev = 2;
+    int succ  = selectHero + 1; if (succ > 2) succ = 0;
+    int chn   = rand() % 15; value::AIChoice choice;
+    int card  = rand() % hand.size();
+
+    playLimitAI--;
+
+    /*  action weights:
+     *
+     *      card:       8
+     *
+     *      attack:     3
+     *
+     *      skill:      1
+     *
+     *      switch:     2
+     *
+     *      end:        1
+     */
+    
+    if (playLimitAI == 0) choice = value::AIChoice::END_ROUND;
+    else if (chn <  8)    choice = value::AIChoice::PLAY_CARD;
+    else if (chn < 11)    choice = value::AIChoice::HERO_ATK;
+    else if (chn < 12)    choice = value::AIChoice::HERO_SKILL;
+    else if (chn < 13)    choice = value::AIChoice::HERO_CHANGE_A;
+    else if (chn < 14)    choice = value::AIChoice::HERO_CHANGE_B;
+    else if (chn < 15)    choice = value::AIChoice::END_ROUND;
+
+    switch (choice) {
+    case value::AIChoice::PLAY_CARD:
+        printf("[AI LOG] Play card\n");
+        selectCard = hand[card];
+        PlayCard();
+        break;
+
+    case value::AIChoice::HERO_ATK:
+        printf("[AI LOG] Use attack\n");
+        selectCard = abilities[3];
+        PlayCard();
+        break;
+
+    case value::AIChoice::HERO_SKILL:
+        printf("[AI LOG] Use skill\n");
+        selectCard = abilities[selectHero];
+        PlayCard();
+        break;
+
+    case value::AIChoice::HERO_CHANGE_A:
+        printf("[AI LOG] Change next hero\n");
+        if (heroes[succ]->GetHP()) {
+            selectCard = heroes[succ]->OnMousePress((500.0 + succ * 140) / meshResX, 490.0 / meshResY);
+            PlayCard();
+        }
+        break;
+
+    case value::AIChoice::HERO_CHANGE_B:
+        printf("[AI LOG] Change prev hero\n");
+        if (heroes[prev]->GetHP()) {
+            selectCard = heroes[prev]->OnMousePress((500.0 + prev * 140) / meshResX, 490.0 / meshResY);
+            PlayCard();
+        }
+        break;
+
+    case value::AIChoice::END_ROUND:
+        printf("[AI LOG] End round\n");
+        EndTurn();
+        break;
+
+    default:
+        printf("lol\n");
+        break;
+    }
+
+    selectCard = nullptr;
 }
 
 // at least one hero still alive
@@ -157,24 +246,27 @@ void Player::Damage(value::CardCost dmg) {
     // nothing will happen further (discard res of those dmg steps)
     switch (res) {
     case value::DmgResult::RES_SWIRL:
+        printf("[PLAYER LOG] Attack swirled [%d]\n", id);
         heroes[prev]->Damage(value::CardCost{ dmg.elem, 1 });
         heroes[succ]->Damage(value::CardCost{ dmg.elem, 1 });
         break;
     case value::DmgResult::RES_CRYST:
-        printf("enemy get shield\n");
+        printf("[PLAYER LOG] Attack crystallized [%d]\n", id);
         break;
     case value::DmgResult::RES_PIERCE:
+        printf("[PLAYER LOG] Attack pierced [%d]\n", id);
         heroes[prev]->Damage(value::CardCost{ value::Element::NONE, 1 });
         heroes[succ]->Damage(value::CardCost{ value::Element::NONE, 1 });
         break;
     case value::DmgResult::RES_SWITCH:
+        printf("[PLAYER LOG] Attack forced a switch [%d]\n", id);
         NextHero();
         break;
     case value::DmgResult::RES_BLOOM:
-        printf("enemy spawn core\n");
+        printf("[PLAYER LOG] Attack bloomed [%d]\n", id);
         break;
     default:
-        printf("[PLAYER LOG] No attack effect\n\n");
+        printf("[PLAYER LOG] No attack effect [%d]\n", id);
         break;
     }
 
@@ -185,29 +277,36 @@ void Player::Damage(value::CardCost dmg) {
 }
 
 void Player::Attack() {
-    if (!visible || !myTurn) return;
+    if (!visible || !myTurn)        return;
+    if (heroes[selectHero]->frozen) return;
     selectCard = abilities[3];
     CheckCost();
     selectCard = nullptr;
 }
 
 void Player::Skill() {
-    if (!visible || !myTurn) return;
+    if (!visible || !myTurn)        return;
+    if (heroes[selectHero]->frozen) return;
     selectCard = abilities[selectHero];
     CheckCost();
     selectCard = nullptr;
 }
 
 void Player::EndTurn() {
-    if (!visible || !myTurn) return;
-    printf("[PLAYER LOG] Player %d ends their turn\n\n", id);
+    if (!myTurn) return;
+    printf("[PLAYER LOG] End turn [%d]\n", id);
     scene->NextTurn();
     scene->EndTurn(id);
+    ended = true;
 }
 
+void Player::ClearDice() {
+    for (int i = 0; i < 8; i++) selectDice[i] = 0;
+}
 
 void Player::ShieldCrystallize() {
     // thx my opponent for the crystallize
+    printf("yeah\n");
     heroes[selectHero]->Shield(1);
 }
 
@@ -319,7 +418,7 @@ void Player::PlayCard() {
     Card *nextSelect = nullptr;
     bool ok = false;
 
-    printf("[PLAYER LOG] %s played\n\n", selectCard->GetName().c_str());
+    printf("[PLAYER LOG] %s played [%d]\n", selectCard->GetName().c_str(), id);
     selectCard->NextState();
 
     switch(selectCard->GetState()) {
@@ -342,6 +441,7 @@ void Player::PlayCard() {
             heroes[selectHero]->Heal(a.value);
             break;
         case value::Action::SHIELD:
+            // printf("[PLAYER LOG] Give %d shield [%d]\n", a.value, id);
             heroes[selectHero]->Shield(a.value);
             break;
         case value::Action::DRAWC:
@@ -384,7 +484,7 @@ void Player::PlayCard() {
         break;
     default:
         printf("oh noes!\n");
-        exit(EXIT_FAILURE);
+        // exit(EXIT_FAILURE);
         break;
     }
 
@@ -500,7 +600,7 @@ void Player::CheckCost() {
         PlayCard();
 }
 
-void Player::UpdateBoard(float bySelf, float byPlay) {
+void Player::UpdateBoard(float bySelf, float byPlay, float deltaTime) {
     scene->GRenderMesh(areaLine,
         transform::Translate(70, bySelf)
       * transform::Scale(65, 100)
@@ -568,6 +668,21 @@ void Player::UpdateBoard(float bySelf, float byPlay) {
             2, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0)
         );
     }
+
+    timeEndRotate += deltaTime;
+    if (timeEndRotate >= 2 * M_PI)
+        timeEndRotate  = 0;
+    // printf("%d : %.2f\n", id, timeEndRotate);
+    if (ended) scene->GRenderMesh(hgEnded,
+        transform::Translate(70, byPlay)
+      * transform::Rotate(-timeEndRotate)
+      * transform::Scale(20,20)
+    );
+    if (ended) scene->GRenderMesh(squEnded,
+        transform::Translate(70, byPlay)
+      * transform::Rotate(-timeEndRotate)
+      * transform::Scale(5,5)
+    );
 }
 
 void Player::UpdateCards(float bySelf, float byPlay, float deltaTime) {
@@ -668,8 +783,17 @@ void Player::Update(float deltaTime) {
         break;
     }
 
-    UpdateBoard(bySelf, byPlay);
+    UpdateBoard(bySelf, byPlay, deltaTime);
     UpdateCards(bySelf, byPlay, deltaTime);
+
+    // if it is my turn as the AI, wait a bit then make a play
+    if (myTurn && !ended && id == 2 && scene->AIOpponent) {
+        timeAI += deltaTime;
+        if (timeAI >= 0.8) {
+            timeAI  = 0;
+            MakeAIChoice();
+        }
+    }
 }
 
 void Player::OnMousePress(float mouseX, float mouseY) {
@@ -749,4 +873,3 @@ void Player::OnMouseRelease(float mouseX, float mouseY) {
     selectCard->OnMouseRelease();
     selectCard = nullptr;
 }
-

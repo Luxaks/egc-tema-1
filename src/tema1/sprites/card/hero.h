@@ -22,14 +22,17 @@ namespace m1 {
 
         void  Update(float deltaTime) override;
         Card* OnMousePress(float mouseX, float mouseY) override;
+    
+        value::Element applied;
+        bool frozen;
 
     private:
         void RenderHero();
 
     protected:
         int hp, maxHp, atk, infuseCount, shieldCount;
-        value::Element elem, applied;
-        bool attacked, healed, reacted, infused, frozen;
+        value::Element elem;
+        bool attacked, healed, reacted, infused;
         std::string reactionTxt; glm::vec3 reactionCol;
         float timePassedA, timePassedH, timePassedR, y0;
         

@@ -109,4 +109,17 @@ namespace value {
 
         RES_LENGTH
     };
+
+    enum AIChoice {
+        PLAY_CARD,
+
+        HERO_ATK,
+        HERO_SKILL,
+        HERO_CHANGE_A,
+        HERO_CHANGE_B,
+
+        END_ROUND,
+
+        AI_LENGTH
+    };
 }

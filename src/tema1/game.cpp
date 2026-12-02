@@ -7,10 +7,12 @@ void Game::Init() {
     // call upstream initialiser for basic setup (text etc)
     Scene::Init();
 
+    glm::vec3 boardCol = glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0);
+
     // initialise game specifics here
-    squareButton = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0xec/255.0, 0xe4/255.0, 0xd0/255.0), true);
+    squareButton = mesh::CreateRounded( value::Layer::BOARD, boardCol, true);
     squareBorder = mesh::CreateRounded( value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
-    circleButton = mesh::CreatePoly(12, value::Layer::BOARD, glm::vec3(0xed/255.0, 0xe4/255.0, 0xd0/255.0), true);
+    circleButton = mesh::CreatePoly(12, value::Layer::BOARD, boardCol, true);
     circleBorder = mesh::CreatePoly(12, value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
     endBanner    = mesh::CreateRounded( value::Layer::BOARD, glm::vec3(0x26/255.0, 0x26/255.0, 0x96/255.0), true);
 
@@ -20,7 +22,6 @@ void Game::Init() {
     endTurnHg   = mesh::CreateHourglass(value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), false);
     endTurnSand = mesh::CreatePoly(3,   value::Layer::BOARD + 0.1, glm::vec3(0x63/255.0, 0x5d/255.0, 0x64/255.0), true);
     
-    glm::vec3 boardCol = glm::vec3(0xd1 / 255.0, 0xc6 / 255.0, 0xb5 / 255.0);
     boardLine = mesh::CreatePoly(3, value::Layer::BOARD, boardCol, true);
     logo      = mesh::CreateOmni(value::Layer::BOARD);
     for (VertexFormat &v : logo->vertices) {
@@ -120,6 +121,11 @@ void Game::Init() {
         Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
         Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
         Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Simple Shield", value::Element::NONE, 2, value::CardState::EVENT, value::Action::SHIELD, 1),
+        Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
+        Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
+        Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
         Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
         Card::Format("Better Shield", value::Element::OMNI, 2, value::CardState::EVENT, value::Action::SHIELD, 2),
 
@@ -189,7 +195,7 @@ void Game::Init() {
 
 // also add decks
 void Game::InitPlayers() {
-    printf("\n[GAME LOG] Start game\n\n");
+    printf("\n[GAME LOG] Start game\n");
 
     int a, b, c, i, k;
     vector<bool> seen1(cards.size()), seen2(cards.size());
@@ -268,7 +274,7 @@ void Game::StartTurn() {
 
 void Game::NextTurn() {
     if (ended[0] || ended[1]) {
-        printf("[GAME LOG] The turn continues...\n\n");
+        printf("[GAME LOG] The turn continues...\n");
         return;
     }
 
@@ -570,6 +576,12 @@ void Game::OnKeyPress(int key, int mods) {
     if (key == GLFW_KEY_R) {
         p1->Signal();
         p2->Signal();
+    }
+
+    // clear dice in case of mismatch
+    if (key == GLFW_KEY_C) {
+        p1->ClearDice();
+        p2->ClearDice();
     }
 }
 

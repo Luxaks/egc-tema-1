@@ -24,7 +24,7 @@ namespace m1 {
         void Attack();
         void Skill();
         void EndTurn();
-
+        void ClearDice();
         void ShieldCrystallize();
         void SpawnBloom();
         void Resolve();
@@ -39,7 +39,7 @@ namespace m1 {
 
     private:
         void RenderCardBack(const glm::mat3 &model, float zoft = 0.0);
-        void UpdateBoard(float bySelf, float byPlay);
+        void UpdateBoard(float bySelf, float byPlay, float deltaTime);
         void UpdateCards(float bySelf, float byPlay, float deltaTime);
 
         void AddDice(int n, value::Element elem = value::Element::NONE);
@@ -49,6 +49,7 @@ namespace m1 {
         void CheckCost();
         void PlayCard();
         bool AddCard(Card* card, std::vector<Card*> &group);
+        void MakeAIChoice();
 
     protected:
         int id;
@@ -62,7 +63,7 @@ namespace m1 {
         std::vector<Card*> support, summon;     // hard limit of 4 each
         std::vector<Dice*> dice;                // hard limit of 12
 
-        Mesh *button, *atkSymbol, *skillSymbol;
+        Mesh *button, *atkSymbol, *skillSymbol, *hgEnded, *squEnded;
         Dice *atkCost, *skillCost;
         
         Card *selectCard;
@@ -76,8 +77,10 @@ namespace m1 {
 
         Mesh *areaLine, *areaFill;
         Mesh *dummyCard, *dummyBorder, *dummySymbol;
-        float timePassed;
+        float timePassed, timeAI, timeEndRotate;
         float diceTrayX; int diceTrayState;
         bool rolling;
+
+        int playLimitAI;
     };
 }
