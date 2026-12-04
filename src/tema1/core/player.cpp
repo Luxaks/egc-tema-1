@@ -96,12 +96,16 @@ void Player::StartTurn(int first, int nCards, bool baseVisible) {
             support.erase(support.begin() + k);
     } while (cont);
 
-    // AI gets 6-7 actions to ensure it doesn't go on for too long
-    playLimitAI = rand() % 2 + 6;
+    // AI gets 4-7 actions to ensure it doesn't go on for too long
+    if (scene->AIOpponent && id == 2) {
+        playLimitAI = rand() % 4 + 4;
+        printf("[AI LOG] Will take %d actions\n", playLimitAI);
+    }
 
-    // clear applied elements and freeze status between rounds
+    // clear freeze status between rounds
+    // (optionally clear applied element, but this is not the case in the original game)
     for (k = 0; k < 3; k++) {
-        heroes[k]->applied = value::Element::NONE;
+        // heroes[k]->applied = value::Element::NONE;
         heroes[k]->frozen  = false;
     }
 }
@@ -116,31 +120,27 @@ void Player::NextTurn() {
 void Player::MakeAIChoice() {
     int prev  = selectHero - 1; if (prev < 0) prev = 2;
     int succ  = selectHero + 1; if (succ > 2) succ = 0;
-    int chn   = rand() % 15; value::AIChoice choice;
     int card  = rand() % hand.size();
+    int chn   = rand() % 17; value::AIChoice choice;
 
     playLimitAI--;
 
     /*  action weights:
      *
-     *      card:       8
-     *
-     *      attack:     3
-     *
-     *      skill:      1
-     *
+     *      card:       6
+     *      attack:     4
+     *      skill:      2
      *      switch:     2
-     *
-     *      end:        1
+     *      end:        3
      */
     
     if (playLimitAI == 0) choice = value::AIChoice::END_ROUND;
-    else if (chn <  8)    choice = value::AIChoice::PLAY_CARD;
-    else if (chn < 11)    choice = value::AIChoice::HERO_ATK;
+    else if (chn <  6)    choice = value::AIChoice::PLAY_CARD;
+    else if (chn < 10)    choice = value::AIChoice::HERO_ATK;
     else if (chn < 12)    choice = value::AIChoice::HERO_SKILL;
     else if (chn < 13)    choice = value::AIChoice::HERO_CHANGE_A;
     else if (chn < 14)    choice = value::AIChoice::HERO_CHANGE_B;
-    else if (chn < 15)    choice = value::AIChoice::END_ROUND;
+    else if (chn < 17)    choice = value::AIChoice::END_ROUND;
 
     switch (choice) {
     case value::AIChoice::PLAY_CARD:
