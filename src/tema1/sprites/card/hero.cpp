@@ -229,7 +229,7 @@ value::DmgResult Hero::Damage(value::CardCost dmg) {
     value::DmgResult res = value::DmgResult::RES_NONE;
 
     if (shieldCount > 0) {
-        dmg.amnt -= shieldCount;
+        dmg.amnt -= shieldCount / 4 + 1;
         shieldCount--;
     }
 

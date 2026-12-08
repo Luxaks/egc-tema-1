@@ -65,7 +65,7 @@ Player::Player(int id, vector<Card::Format>& deck, Scene* scene) {
 }
 
 void Player::StartTurn(int first, int nCards, bool baseVisible) {
-    myTurn = id == first;
+    myTurn = firstTurn = id == first;
     ended  = false;
     this->baseVisible = baseVisible;
     visible = scene->AIOpponent ? baseVisible : myTurn;
@@ -134,14 +134,14 @@ void Player::MakeAIChoice() {
      *      end:        3
      */
     
-    if (playLimitAI == 0) choice = value::AIChoice::END_ROUND;
-    else if (chn <  6)    choice = value::AIChoice::PLAY_CARD;
+         if (chn <  6)    choice = value::AIChoice::PLAY_CARD;
     else if (chn < 10)    choice = value::AIChoice::HERO_ATK;
     else if (chn < 12)    choice = value::AIChoice::HERO_SKILL;
     else if (chn < 13)    choice = value::AIChoice::HERO_CHANGE_A;
     else if (chn < 14)    choice = value::AIChoice::HERO_CHANGE_B;
     else if (chn < 17)    choice = value::AIChoice::END_ROUND;
-
+    if (playLimitAI == 0) choice = value::AIChoice::END_ROUND;
+    
     switch (choice) {
     case value::AIChoice::PLAY_CARD:
         printf("[AI LOG] Play card\n");
@@ -787,10 +787,11 @@ void Player::Update(float deltaTime) {
     UpdateCards(bySelf, byPlay, deltaTime);
 
     // if it is my turn as the AI, wait a bit then make a play
+    // (and wait longer if I begin the round, for the dice roll anim)
     if (myTurn && !ended && id == 2 && scene->AIOpponent) {
         timeAI += deltaTime;
-        if (timeAI >= 0.8) {
-            timeAI  = 0;
+        if (timeAI >= (firstTurn ? 2.6 : 0.8)) {
+            timeAI  = 0; firstTurn = false;
             MakeAIChoice();
         }
     }

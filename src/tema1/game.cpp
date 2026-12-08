@@ -408,7 +408,7 @@ void Game::Update(float deltaTimeSeconds) {
             dummyDice[i]->Update(deltaTimeSeconds);
         }
         timePassed += deltaTimeSeconds;
-        if (timePassed >= 3)
+        if (timePassed >= 1.8)
             state = value::GameState::TURN;
         break;
 

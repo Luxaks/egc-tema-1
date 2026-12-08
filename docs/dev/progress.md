@@ -5,7 +5,7 @@
 This is a log of my daily progress with the project.
 Due to the nature of my workflow, Git logs don't align exactly with these (since I tend to let changes pile up before committing, so, sorry!)
 
-Days were counted based on the hours worked. The total time was a little over 2 weeks in real time.
+Days were counted based on the hours worked. The total time was close to 3 weeks in real time.
 
 ## Day 1
 
@@ -84,3 +84,21 @@ I intended to leave it here, but it turned out to be a bit longer than expected 
 - Created hero and card models
 - Added effects finally
 - At least my ~1.5 days of slacking since ""Day 7"" paid off with more productivity
+- Began designing card meshes
+
+## Day 9
+
+- Finished card meshes
+- Nearly all gameplay and effects implemented
+- Testing and bug fixes
+
+## Day 10
+
+- Implemented AI opponent
+- Testing and bug fixes
+
+## Post-launch
+
+I also did more bug fixes and AI balance changes after the deadline,
+however these had no actual effect on the core gameplay and were mostly QoL
+(i.e. the game could be considered already finished, I am just nitpicky about some things).

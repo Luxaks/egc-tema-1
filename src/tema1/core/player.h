@@ -81,6 +81,6 @@ namespace m1 {
         float diceTrayX; int diceTrayState;
         bool rolling;
 
-        int playLimitAI;
+        int playLimitAI; bool firstTurn;
     };
 }
